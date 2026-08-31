@@ -1,0 +1,2051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COREX ERP — Enterprise Resource Management System</title>
+<style>
+/* ============================================================
+   css/style.css + css/components.css + css/responsive.css (embedded)
+   ============================================================ */
+:root{
+  --primary:#2563EB; --primary-dark:#1D4ED8; --dark:#0F172A; --bg:#F8FAFC;
+  --white:#FFFFFF; --success:#16A34A; --warning:#F59E0B; --danger:#DC2626;
+  --border:#E2E8F0; --text:#0F172A; --text-muted:#64748B; --sidebar-w:250px;
+  --radius:8px; --shadow:0 1px 3px rgba(15,23,42,.08);
+}
+[data-theme="dark"]{
+  --bg:#0B1220; --white:#111A2C; --dark:#0B1220; --text:#E2E8F0; --text-muted:#94A3B8;
+  --border:#22314A;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);transition:background .2s,color .2s;}
+h1,h2,h3,h4{margin:0;}
+a{color:inherit;text-decoration:none;}
+button{font-family:inherit;cursor:pointer;}
+input,select,textarea{font-family:inherit;}
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:4px;}
+
+/* ---------- Login ---------- */
+#loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#0F172A 0%,#1E293B 100%);padding:20px;}
+.login-box{background:var(--white);width:100%;max-width:960px;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.35);display:flex;overflow:hidden;}
+.login-side{flex:1;background:var(--dark);color:#fff;padding:48px 40px;display:flex;flex-direction:column;justify-content:center;}
+.login-side .logo-mark{width:52px;height:52px;background:var(--primary);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;margin-bottom:20px;}
+.login-side h1{font-size:26px;font-weight:800;letter-spacing:.5px;}
+.login-side p{color:#94A3B8;margin-top:8px;font-size:14px;line-height:1.6;}
+.login-side ul{margin-top:24px;padding-left:18px;color:#CBD5E1;font-size:13px;line-height:2;}
+.login-form{flex:1;padding:48px 40px;}
+.login-form h2{font-size:20px;margin-bottom:4px;}
+.login-form .sub{color:var(--text-muted);font-size:13px;margin-bottom:24px;}
+.demo-accounts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:20px;}
+.demo-chip{border:1px dashed var(--border);border-radius:8px;padding:8px 10px;font-size:11.5px;cursor:pointer;background:var(--bg);color:var(--text-muted);transition:.15s;}
+.demo-chip:hover{border-color:var(--primary);color:var(--primary);}
+.demo-chip b{display:block;color:var(--text);font-size:12px;}
+.login-error{background:#FEF2F2;color:var(--danger);border:1px solid #FCA5A5;padding:10px 12px;border-radius:8px;font-size:13px;margin-bottom:14px;display:none;}
+
+/* ---------- Layout ---------- */
+#appShell{display:none;min-height:100vh;}
+.sidebar{width:var(--sidebar-w);background:var(--dark);color:#CBD5E1;flex-shrink:0;position:fixed;top:0;left:0;bottom:0;overflow-y:auto;z-index:40;transition:transform .25s;}
+.sidebar-brand{display:flex;align-items:center;gap:10px;padding:18px 20px;border-bottom:1px solid #1E293B;}
+.sidebar-brand .logo-mark{width:34px;height:34px;background:var(--primary);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;}
+.sidebar-brand div b{color:#fff;font-size:15px;display:block;}
+.sidebar-brand div span{font-size:10px;color:#64748B;letter-spacing:.5px;}
+.nav-group-label{font-size:10.5px;text-transform:uppercase;letter-spacing:.8px;color:#475569;padding:16px 20px 6px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;font-size:13.5px;color:#CBD5E1;cursor:pointer;border-left:3px solid transparent;}
+.nav-item:hover{background:#1E293B;color:#fff;}
+.nav-item.active{background:#1E293B;color:#fff;border-left-color:var(--primary);}
+.nav-icon{width:18px;text-align:center;}
+.sidebar-footer{padding:14px 20px;border-top:1px solid #1E293B;margin-top:8px;}
+.logout-btn{width:100%;background:#1E293B;color:#fff;border:none;padding:9px;border-radius:6px;font-size:13px;}
+.logout-btn:hover{background:var(--danger);}
+
+.main-wrap{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh;width:calc(100% - var(--sidebar-w));}
+.topbar{height:60px;background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:14px;position:sticky;top:0;z-index:30;}
+.hamburger{display:none;background:none;border:none;font-size:20px;color:var(--text);}
+.global-search-wrap{position:relative;flex:1;max-width:420px;}
+.global-search-wrap input{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:13px;}
+.global-results{position:absolute;top:110%;left:0;right:0;background:var(--white);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow);max-height:360px;overflow-y:auto;display:none;z-index:50;}
+.gr-group{padding:6px 12px;font-size:10.5px;text-transform:uppercase;color:var(--text-muted);background:var(--bg);}
+.gr-item{padding:9px 14px;font-size:13px;border-bottom:1px solid var(--border);cursor:pointer;}
+.gr-item:hover{background:var(--bg);}
+.gr-item small{display:block;color:var(--text-muted);}
+.topbar-spacer{flex:1;}
+.icon-action{position:relative;background:none;border:none;font-size:18px;color:var(--text);padding:6px;border-radius:6px;}
+.icon-action:hover{background:var(--bg);}
+.badge-dot{position:absolute;top:2px;right:2px;background:var(--danger);color:#fff;font-size:9px;min-width:15px;height:15px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 3px;}
+.notif-panel{position:absolute;right:20px;top:56px;width:340px;background:var(--white);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow);display:none;z-index:60;max-height:420px;overflow-y:auto;}
+.notif-head{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--border);font-size:13px;font-weight:600;}
+.notif-head button{background:none;border:none;color:var(--primary);font-size:11.5px;}
+.notif-item{padding:10px 14px;border-bottom:1px solid var(--border);font-size:12.5px;cursor:pointer;}
+.notif-item.unread{background:#EFF6FF;}
+.notif-item b{display:block;font-size:13px;margin-bottom:2px;}
+.notif-item span{color:var(--text-muted);font-size:11px;}
+.user-chip{display:flex;align-items:center;gap:8px;cursor:pointer;padding:4px 8px;border-radius:8px;}
+.user-chip:hover{background:var(--bg);}
+.user-avatar{width:32px;height:32px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;}
+.user-chip .u-meta b{display:block;font-size:12.5px;}
+.user-chip .u-meta span{font-size:10.5px;color:var(--text-muted);}
+
+.page-content{padding:22px 26px 60px;}
+.page-header{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:18px;}
+.page-header h1{font-size:21px;font-weight:800;}
+.page-sub{color:var(--text-muted);font-size:12.5px;margin-top:2px;}
+.page-actions{display:flex;gap:8px;flex-wrap:wrap;}
+
+/* ---------- Buttons ---------- */
+.btn{border:1px solid var(--border);background:var(--white);color:var(--text);padding:9px 14px;border-radius:8px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;}
+.btn:hover{background:var(--bg);}
+.btn-primary{background:var(--primary);border-color:var(--primary);color:#fff;}
+.btn-primary:hover{background:var(--primary-dark);}
+.btn-success{background:var(--success);border-color:var(--success);color:#fff;}
+.btn-danger{background:var(--danger);border-color:var(--danger);color:#fff;}
+.btn-outline{background:transparent;}
+.btn-sm{padding:5px 10px;font-size:12px;}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+
+/* ---------- Cards / KPI ---------- */
+.card{background:var(--white);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow);padding:18px;}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
+.kpi-card{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:16px 18px;box-shadow:var(--shadow);}
+.kpi-card .kpi-top{display:flex;justify-content:space-between;align-items:center;}
+.kpi-card .kpi-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;}
+.kpi-card .kpi-val{font-size:22px;font-weight:800;margin-top:10px;}
+.kpi-card .kpi-label{font-size:12px;color:var(--text-muted);margin-top:2px;}
+.dash-grid{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px;}
+.dash-grid .card h3{font-size:14.5px;margin-bottom:12px;}
+.mini-list{list-style:none;margin:0;padding:0;}
+.mini-list li{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:12.5px;}
+.mini-list li:last-child{border:none;}
+
+/* ---------- Table ---------- */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px;}
+.input{padding:8px 11px;border:1px solid var(--border);border-radius:7px;font-size:13px;background:var(--white);color:var(--text);}
+.search-input{min-width:220px;flex:1;max-width:280px;}
+.filters{display:flex;gap:8px;flex-wrap:wrap;}
+.filter-select{min-width:130px;}
+.spacer{flex:1;}
+.table-wrap{overflow-x:auto;}
+table.data-table{width:100%;border-collapse:collapse;font-size:13px;}
+table.data-table th{text-align:left;padding:10px 12px;background:var(--bg);color:var(--text-muted);font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid var(--border);white-space:nowrap;cursor:pointer;}
+table.data-table th.sorted{color:var(--primary);}
+table.data-table td{padding:10px 12px;border-bottom:1px solid var(--border);white-space:nowrap;}
+table.data-table tbody tr:hover{background:var(--bg);}
+.empty-cell{text-align:center;color:var(--text-muted);padding:30px !important;}
+.row-actions{display:flex;gap:6px;}
+.icon-btn{border:1px solid var(--border);background:var(--white);border-radius:6px;width:28px;height:28px;font-size:13px;display:inline-flex;align-items:center;justify-content:center;}
+.icon-btn:hover{background:var(--bg);}
+.icon-btn.danger:hover{background:#FEF2F2;border-color:var(--danger);}
+.pagination{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:12.5px;color:var(--text-muted);flex-wrap:wrap;gap:10px;}
+.page-btns{display:flex;align-items:center;gap:8px;}
+
+/* ---------- Badges ---------- */
+.badge{padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;display:inline-block;}
+.badge-green{background:#DCFCE7;color:#166534;}
+.badge-red{background:#FEE2E2;color:#991B1B;}
+.badge-yellow{background:#FEF3C7;color:#92400E;}
+.badge-blue{background:#DBEAFE;color:#1E40AF;}
+.badge-gray{background:#F1F5F9;color:#475569;}
+
+/* ---------- Modal ---------- */
+.modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;z-index:100;padding:20px;}
+.modal-box{background:var(--white);border-radius:12px;width:100%;max-width:560px;max-height:88vh;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.3);}
+.modal-box.modal-lg{max-width:820px;}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--border);}
+.modal-head h3{font-size:16px;}
+.modal-close{background:none;border:none;font-size:18px;color:var(--text-muted);}
+.modal-body{padding:20px;overflow-y:auto;}
+.modal-foot{padding:14px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.form-group{display:flex;flex-direction:column;gap:5px;margin-bottom:2px;}
+.form-group label{font-size:12px;font-weight:600;color:var(--text-muted);}
+.form-group input,.form-group select,.form-group textarea{padding:9px 11px;border:1px solid var(--border);border-radius:7px;font-size:13px;background:var(--white);color:var(--text);width:100%;}
+.form-error{color:var(--danger);font-size:11.5px;display:none;}
+.field-invalid input,.field-invalid select{border-color:var(--danger) !important;}
+.field-invalid .form-error{display:block;}
+.line-items-table{width:100%;border-collapse:collapse;margin-top:6px;font-size:12.5px;}
+.line-items-table th{background:var(--bg);padding:6px 8px;font-size:11px;text-transform:uppercase;color:var(--text-muted);}
+.line-items-table td{padding:6px 8px;border-bottom:1px solid var(--border);}
+.line-items-table select,.line-items-table input{width:100%;padding:6px 7px;border:1px solid var(--border);border-radius:6px;font-size:12.5px;}
+.totals-box{margin-top:12px;margin-left:auto;max-width:260px;font-size:13px;}
+.totals-box div{display:flex;justify-content:space-between;padding:4px 0;}
+.totals-box .grand{font-weight:800;font-size:15px;border-top:1px solid var(--border);margin-top:4px;padding-top:8px;}
+
+/* ---------- Toast ---------- */
+#toastContainer{position:fixed;bottom:20px;right:20px;z-index:200;display:flex;flex-direction:column;gap:10px;}
+.toast{min-width:260px;max-width:340px;background:var(--white);border-left:4px solid var(--primary);border-radius:8px;box-shadow:0 10px 25px rgba(0,0,0,.15);padding:12px 14px;font-size:13px;display:flex;gap:10px;align-items:flex-start;animation:slideIn .2s ease;color:var(--text);}
+.toast.success{border-color:var(--success);}
+.toast.error{border-color:var(--danger);}
+.toast.warning{border-color:var(--warning);}
+@keyframes slideIn{from{transform:translateX(30px);opacity:0;}to{transform:translateX(0);opacity:1;}}
+
+/* ---------- Reports Tabs ---------- */
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--border);margin-bottom:16px;}
+.tab-btn{padding:10px 14px;border:none;background:none;font-size:13px;font-weight:600;color:var(--text-muted);border-bottom:2px solid transparent;}
+.tab-btn.active{color:var(--primary);border-color:var(--primary);}
+.summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;}
+.summary-box{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;}
+.summary-box .v{font-size:19px;font-weight:800;}
+.summary-box .l{font-size:11.5px;color:var(--text-muted);}
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:12.5px;}
+.bar-track{flex:1;height:10px;background:var(--bg);border-radius:6px;overflow:hidden;}
+.bar-fill{height:100%;background:var(--primary);}
+
+/* ---------- Access Denied ---------- */
+.access-denied{text-align:center;padding:80px 20px;}
+.access-denied .emoji{font-size:52px;}
+.access-denied h2{margin:14px 0 6px;}
+.access-denied p{color:var(--text-muted);}
+
+/* ---------- Print ---------- */
+#printArea{display:none;}
+@media print{
+  body *{visibility:hidden;}
+  #printArea,#printArea *{visibility:visible;}
+  #printArea{display:block;position:absolute;top:0;left:0;width:100%;padding:20px;}
+}
+
+/* ---------- RTL ---------- */
+[dir="rtl"] .sidebar{left:auto;right:0;}
+[dir="rtl"] .main-wrap{margin-left:0;margin-right:var(--sidebar-w);}
+[dir="rtl"] .nav-item{border-left:none;border-right:3px solid transparent;}
+[dir="rtl"] .nav-item.active{border-right-color:var(--primary);}
+[dir="rtl"] table.data-table th,[dir="rtl"] table.data-table td{text-align:right;}
+[dir="rtl"] .totals-box{margin-left:0;margin-right:auto;}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1024px){
+  .kpi-grid{grid-template-columns:repeat(2,1fr);}
+  .dash-grid{grid-template-columns:1fr;}
+  .summary-grid{grid-template-columns:repeat(2,1fr);}
+  .form-grid{grid-template-columns:1fr;}
+}
+@media (max-width:768px){
+  .sidebar{transform:translateX(-100%);}
+  .sidebar.open{transform:translateX(0);}
+  [dir="rtl"] .sidebar{transform:translateX(100%);}
+  [dir="rtl"] .sidebar.open{transform:translateX(0);}
+  .main-wrap{margin-left:0;width:100%;}
+  [dir="rtl"] .main-wrap{margin-right:0;}
+  .hamburger{display:block;}
+  .global-search-wrap{display:none;}
+  .login-side{display:none;}
+  .kpi-grid{grid-template-columns:1fr 1fr;}
+}
+@media (max-width:480px){
+  .kpi-grid{grid-template-columns:1fr;}
+  .summary-grid{grid-template-columns:1fr;}
+  .page-header{flex-direction:column;align-items:flex-start;}
+  .demo-accounts{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN SCREEN ============ -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-side">
+      <div class="logo-mark">CX</div>
+      <h1>COREX ERP</h1>
+      <p>Enterprise Resource Management System — HR, Inventory, Sales, Purchasing, Accounting &amp; Reporting in one platform.</p>
+      <ul>
+        <li>Role-based access control</li>
+        <li>Real-time dashboard analytics</li>
+        <li>Full inventory &amp; order relations</li>
+        <li>Audit-logged operations</li>
+      </ul>
+    </div>
+    <div class="login-form">
+      <h2>Sign in to your workspace</h2>
+      <div class="sub">Use one of the demo accounts below or your credentials.</div>
+      <div class="login-error" id="loginError"></div>
+      <form id="loginForm">
+        <div class="form-group"><label>Email</label><input type="email" id="loginEmail" required placeholder="you@corex.com"></div>
+        <div class="form-group"><label>Password</label><input type="password" id="loginPassword" required placeholder="••••••••"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:8px;">Sign In</button>
+      </form>
+      <div class="demo-accounts">
+        <div class="demo-chip" data-email="admin@corex.com" data-pass="admin123"><b>Super Admin</b>admin@corex.com / admin123</div>
+        <div class="demo-chip" data-email="hr@corex.com" data-pass="hr123"><b>HR Manager</b>hr@corex.com / hr123</div>
+        <div class="demo-chip" data-email="accountant@corex.com" data-pass="acc123"><b>Accountant</b>accountant@corex.com / acc123</div>
+        <div class="demo-chip" data-email="sales@corex.com" data-pass="sales123"><b>Sales Manager</b>sales@corex.com / sales123</div>
+        <div class="demo-chip" data-email="inventory@corex.com" data-pass="inv123"><b>Inventory Mgr</b>inventory@corex.com / inv123</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ APP SHELL ============ -->
+<div id="appShell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="logo-mark">CX</div>
+      <div><b>COREX ERP</b><span>ENTERPRISE SUITE</span></div>
+    </div>
+    <nav id="sidebarNav"></nav>
+    <div class="sidebar-footer">
+      <button class="logout-btn" id="logoutBtn">⏻ Logout</button>
+    </div>
+  </aside>
+
+  <div class="main-wrap">
+    <div class="topbar">
+      <button class="hamburger" id="hamburgerBtn">☰</button>
+      <div class="global-search-wrap">
+        <input type="text" id="globalSearch" placeholder="Search employees, customers, products, orders...">
+        <div class="global-results" id="globalResults"></div>
+      </div>
+      <div class="topbar-spacer"></div>
+      <button class="icon-action" id="langBtn" title="Language">EN</button>
+      <button class="icon-action" id="themeBtn" title="Toggle theme">🌙</button>
+      <button class="icon-action" id="notifBtn" title="Notifications">🔔<span class="badge-dot" id="notifBadge" style="display:none;">0</span></button>
+      <div class="user-chip" id="userChip">
+        <div class="user-avatar" id="userAvatar">U</div>
+        <div class="u-meta"><b id="userName">User</b><span id="userRole">Role</span></div>
+      </div>
+    </div>
+    <div class="notif-panel" id="notifPanel">
+      <div class="notif-head"><span>Notifications</span><button id="markAllReadBtn">Mark all as read</button></div>
+      <div id="notifList"></div>
+    </div>
+    <div class="page-content" id="pageContent"></div>
+  </div>
+</div>
+
+<div id="printArea"></div>
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box" id="modalBox">
+    <div class="modal-head"><h3 id="modalTitle">Title</h3><button class="modal-close" id="modalCloseBtn">✕</button></div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot" id="modalFoot"></div>
+  </div>
+</div>
+<div id="toastContainer"></div>
+
+<script>
+/* ============================================================
+   js/utils.js (embedded)
+============================================================ */
+const $ = (sel,parent=document)=>parent.querySelector(sel);
+const $$ = (sel,parent=document)=>[...parent.querySelectorAll(sel)];
+function escapeHtml(str){return String(str??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+function fmt(n){return '$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function fmtDate(d){ if(!d) return '-'; const dt=new Date(d); if(isNaN(dt)) return d; return dt.toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'});}
+function fmtDateTime(d){ const dt=new Date(d); return dt.toLocaleString('en-US',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});}
+function timeAgo(iso){const diff=Date.now()-new Date(iso).getTime();const mins=Math.floor(diff/60000);if(mins<1)return 'just now';if(mins<60)return mins+'m ago';const hrs=Math.floor(mins/60);if(hrs<24)return hrs+'h ago';const days=Math.floor(hrs/24);if(days<30)return days+'d ago';return fmtDate(iso);}
+function rnd(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
+function pick(arr){return arr[rnd(0,arr.length-1)];}
+function uuid(){return 'xxxxxxxx-xxxx'.replace(/x/g,()=>((Math.random()*16)|0).toString(16));}
+function daysBetween(a,b){return Math.floor((new Date(b)-new Date(a))/86400000);}
+function todayStr(){return new Date().toISOString().slice(0,10);}
+function randomPastDate(daysBack){const d=new Date();d.setDate(d.getDate()-rnd(0,daysBack));return d;}
+function isValidEmail(v){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);}
+function isValidPhone(v){return /^[+\d][\d\s-]{6,}$/.test(v);}
+
+/* ============================================================
+   js/storage.js (embedded)
+============================================================ */
+const ID_PREFIX = {employees:'EMP',products:'PRD',warehouses:'WH',suppliers:'SUP',customers:'CUS',expenses:'EXP',
+  salesOrders:'SO',purchaseOrders:'PO',invoices:'INV',attendance:'ATT',payroll:'PAY',stockMovements:'SM',
+  transactions:'TXN',notifications:'NTF',auditLogs:'LOG'};
+function getAll(key){ try{ return JSON.parse(localStorage.getItem('corex_'+key))||[]; }catch(e){ return []; } }
+function saveAll(key,data){ localStorage.setItem('corex_'+key, JSON.stringify(data)); }
+function findById(key,id){ return getAll(key).find(r=>String(r.id)===String(id)); }
+function nextId(key){
+  const list=getAll(key); const prefix=ID_PREFIX[key]||key.toUpperCase().slice(0,3);
+  let max=0; list.forEach(r=>{const m=String(r.id).match(/(\d+)$/); if(m) max=Math.max(max,parseInt(m[1],10));});
+  return `${prefix}-${String(max+1).padStart(4,'0')}`;
+}
+function getSettings(){ return JSON.parse(localStorage.getItem('corex_settings')||'{}'); }
+function saveSettings(s){ localStorage.setItem('corex_settings', JSON.stringify(s)); }
+
+/* ============================================================
+   js/audit.js + notifications.js (embedded)
+============================================================ */
+function addAuditLog(action, module, record, status='Success'){
+  const logs = getAll('auditLogs');
+  logs.unshift({id: nextId('auditLogs'), date: new Date().toISOString(), user: APP.user?APP.user.name:'System', action, module, record: record||'-', status});
+  saveAll('auditLogs', logs);
+}
+function addNotification(title, desc){
+  const list = getAll('notifications');
+  list.unshift({id: nextId('notifications'), title, desc, time: new Date().toISOString(), read:false});
+  saveAll('notifications', list);
+  refreshNotifBadge();
+}
+function refreshNotifBadge(){
+  const list = getAll('notifications');
+  const unread = list.filter(n=>!n.read).length;
+  const badge = $('#notifBadge');
+  if(!badge) return;
+  if(unread>0){ badge.style.display='flex'; badge.textContent = unread>99?'99+':unread; } else { badge.style.display='none'; }
+}
+
+/* ============================================================
+   js/data.js — CONSTANTS
+============================================================ */
+const DEPARTMENTS = ['HR','Finance','Sales','IT','Operations','Marketing','Warehouse','Procurement'];
+const POSITIONS = ['Manager','Specialist','Officer','Coordinator','Analyst','Assistant','Supervisor','Director'];
+const PRODUCT_CATEGORIES = ['Electronics','Office Supplies','Furniture','Software','Hardware','Stationery','Networking','Accessories'];
+const EXPENSE_CATEGORIES = ['Salaries','Rent','Marketing','Utilities','Transport','Office','Other'];
+const PAYMENT_METHODS = ['Cash','Bank Transfer','Credit Card'];
+const FIRST_NAMES = ['Ahmed','Mohamed','Ali','Omar','Khalid','Youssef','Hassan','Sara','Fatima','Layla','Noor','Mona','Huda','Amal','John','James','Michael','David','Robert','Emma','Olivia','Sophia','Isabella','Mia','Yousef','Tariq','Salem','Nasser','Rania','Dina','Hana','Yasmin','Karim','Adel','Samir','Waleed','Faisal','Reem','Lina','Nadia'];
+const LAST_NAMES = ['Hassan','Ali','Mahmoud','Ibrahim','Saleh','Khan','Smith','Johnson','Brown','Williams','Al-Farsi','Al-Amin','Nasser','Abdullah','Rahman','Karim','Farouk','Zaid','Mansour','Hadi'];
+const COMPANY_NAMES = ['Global Trade Co','Tech Supplies Ltd','Prime Distributors','Nova Hardware','Al-Noor Trading','Metro Supplies','United Vendors','Apex Logistics','Falcon Traders','Silver Line Co','Bright Source','Delta Systems','Horizon Group','Crown Supplies','Vertex Industries','Skyline Corp','Orion Retail','Atlas Traders','Pioneer Goods','Zenith Holdings'];
+const CITIES = ['Cairo','Dubai','Riyadh','Amman','Doha','Jeddah','Kuwait City','Manama','Muscat','Beirut','Casablanca','Alexandria','Sharjah','Abu Dhabi','Tunis'];
+const MODULE_ACCESS = {
+  dashboard:['superadmin','hr','accountant','sales','inventory'],
+  employees:['superadmin','hr'], attendance:['superadmin','hr'], payroll:['superadmin','hr'],
+  products:['superadmin','inventory'], warehouses:['superadmin','inventory'], stockMovements:['superadmin','inventory'],
+  purchaseOrders:['superadmin','inventory'], suppliers:['superadmin','inventory'],
+  salesOrders:['superadmin','sales'], customers:['superadmin','sales'], invoices:['superadmin','sales','accountant'],
+  accounting:['superadmin','accountant'], expenses:['superadmin','accountant'],
+  reports:['superadmin','hr','accountant','sales','inventory'],
+  notifications:['superadmin','hr','accountant','sales','inventory'],
+  auditLogs:['superadmin'], settings:['superadmin','hr','accountant','sales','inventory']
+};
+const USERS = [
+  {id:'u1',name:'Admin User',email:'admin@corex.com',password:'admin123',role:'superadmin'},
+  {id:'u2',name:'HR Manager',email:'hr@corex.com',password:'hr123',role:'hr'},
+  {id:'u3',name:'Accountant',email:'accountant@corex.com',password:'acc123',role:'accountant'},
+  {id:'u4',name:'Sales Manager',email:'sales@corex.com',password:'sales123',role:'sales'},
+  {id:'u5',name:'Inventory Manager',email:'inventory@corex.com',password:'inv123',role:'inventory'}
+];
+const ROLE_LABELS = {superadmin:'Super Admin',hr:'HR Manager',accountant:'Accountant',sales:'Sales Manager',inventory:'Inventory Manager'};
+
+/* ============================================================
+   js/data.js — SEED GENERATOR
+============================================================ */
+function seedAll(){
+  // Warehouses
+  const warehouses = ['Main Warehouse','North Branch','South Branch','Central Storage'].map((name,i)=>({
+    id:`WH-${String(i+1).padStart(4,'0')}`, name, location: pick(CITIES), status:'Active'
+  }));
+  saveAll('warehouses', warehouses);
+
+  // Suppliers
+  const suppliers = COMPANY_NAMES.slice(0,15).map((company,i)=>({
+    id:`SUP-${String(i+1).padStart(4,'0')}`, company, contact: `${pick(FIRST_NAMES)} ${pick(LAST_NAMES)}`,
+    email:`contact${i+1}@${company.toLowerCase().replace(/[^a-z]/g,'')}.com`, phone:`+971-5${rnd(10000000,99999999)}`,
+    address:`${rnd(1,200)} Industrial Ave, ${pick(CITIES)}`, status: Math.random()<0.85?'Active':'Inactive'
+  }));
+  saveAll('suppliers', suppliers);
+
+  // Products
+  const products = [];
+  for(let i=1;i<=40;i++){
+    const cat = pick(PRODUCT_CATEGORIES);
+    const cost = rnd(10,500);
+    const stock = i%9===0?0:(i%5===0?rnd(1,8):rnd(9,200));
+    products.push({
+      id:`PRD-${String(i).padStart(4,'0')}`, name:`${cat} Item ${i}`, category:cat, cost,
+      price: Math.round(cost*(1.2+Math.random()*0.6)*100)/100, stock, minStock: rnd(10,25),
+      warehouse: pick(warehouses).name, supplierId: pick(suppliers).id
+    });
+  }
+  saveAll('products', products);
+
+  // Customers
+  const customers = [];
+  for(let i=1;i<=30;i++){
+    const isCompany = Math.random()<0.4;
+    const name = isCompany? pick(COMPANY_NAMES)+' '+pick(['LLC','Group','Inc']) : `${pick(FIRST_NAMES)} ${pick(LAST_NAMES)}`;
+    customers.push({id:`CUS-${String(i).padStart(4,'0')}`, name, email:`customer${i}@mail.com`,
+      phone:`+1-${rnd(200,999)}-${rnd(1000000,9999999)}`, address:`${rnd(1,999)} Market St, ${pick(CITIES)}`,
+      status: Math.random()<0.9?'Active':'Inactive'});
+  }
+  saveAll('customers', customers);
+
+  // Employees
+  const employees = [];
+  for(let i=1;i<=50;i++){
+    const fn=pick(FIRST_NAMES), ln=pick(LAST_NAMES);
+    employees.push({id:`EMP-${String(i).padStart(4,'0')}`, name:`${fn} ${ln}`, email:`${fn}.${ln}${i}@corex.com`.toLowerCase(),
+      phone:`+1-${rnd(200,999)}-${rnd(1000000,9999999)}`, department: pick(DEPARTMENTS), position: pick(POSITIONS),
+      salary: rnd(3500,15000), joinDate: randomPastDate(1500).toISOString().slice(0,10),
+      status: Math.random()<0.85?'Active':(Math.random()<0.5?'On Leave':'Inactive')});
+  }
+  saveAll('employees', employees);
+
+  // Attendance (100 records)
+  const attendance = [];
+  for(let i=1;i<=100;i++){
+    const emp = pick(employees);
+    const d = randomPastDate(14);
+    const ciH = rnd(8,9), ciM = rnd(0,59);
+    const coH = rnd(16,18), coM = rnd(0,59);
+    const checkIn = `${String(ciH).padStart(2,'0')}:${String(ciM).padStart(2,'0')}`;
+    const checkOut = `${String(coH).padStart(2,'0')}:${String(coM).padStart(2,'0')}`;
+    const hours = Math.round(((coH+coM/60)-(ciH+ciM/60))*100)/100;
+    attendance.push({id:`ATT-${String(i).padStart(4,'0')}`, employeeId:emp.id, date:d.toISOString().slice(0,10),
+      checkIn, checkOut, hours, status: ciH>9?'Late':'Present'});
+  }
+  saveAll('attendance', attendance);
+
+  // Payroll (previous month, for active employees)
+  const now = new Date(); const prevMonth = new Date(now.getFullYear(), now.getMonth()-1, 1);
+  const monthStr = prevMonth.toISOString().slice(0,7);
+  const payroll = employees.filter(e=>e.status==='Active').map((e,i)=>{
+    const allowances = Math.round(e.salary*0.1);
+    const deductions = Math.round(e.salary*0.05);
+    return {id:`PAY-${String(i+1).padStart(4,'0')}`, employeeId:e.id, month:monthStr, basic:e.salary,
+      allowances, deductions, gross:e.salary+allowances, net:e.salary+allowances-deductions, date: prevMonth.toISOString().slice(0,10)};
+  });
+  saveAll('payroll', payroll);
+
+  // Sales Orders (50)
+  const salesOrders = [];
+  for(let i=1;i<=50;i++){
+    const cust = pick(customers);
+    const itemCount = rnd(1,3);
+    const items = [];
+    for(let k=0;k<itemCount;k++){
+      const p = pick(products);
+      items.push({productId:p.id, name:p.name, qty: rnd(1,8), price:p.price});
+    }
+    const subtotal = items.reduce((s,it)=>s+it.qty*it.price,0);
+    const discount = Math.round(subtotal*(rnd(0,10)/100)*100)/100;
+    const tax = Math.round((subtotal-discount)*0.05*100)/100;
+    const total = Math.round((subtotal-discount+tax)*100)/100;
+    const status = Math.random()<0.75?'Completed':(Math.random()<0.6?'Pending':'Cancelled');
+    salesOrders.push({id:`SO-${String(i).padStart(4,'0')}`, customerId:cust.id, date: randomPastDate(180).toISOString().slice(0,10),
+      items, subtotal:Math.round(subtotal*100)/100, discount, tax, total, status});
+  }
+  saveAll('salesOrders', salesOrders);
+
+  // Invoices (from ~30 completed sales orders)
+  const completed = salesOrders.filter(o=>o.status==='Completed');
+  const invoices = [];
+  for(let i=1;i<=Math.min(30,completed.length);i++){
+    const o = completed[i-1];
+    const st = Math.random()<0.5?'Paid':(Math.random()<0.6?'Pending':(Math.random()<0.5?'Overdue':'Cancelled'));
+    invoices.push({id:`INV-${String(i).padStart(4,'0')}`, salesOrderId:o.id, customerId:o.customerId, items:o.items,
+      subtotal:o.subtotal, tax:o.tax, discount:o.discount, total:o.total, date:o.date,
+      dueDate: new Date(new Date(o.date).getTime()+30*86400000).toISOString().slice(0,10), status: st});
+  }
+  saveAll('invoices', invoices);
+
+  // Purchase Orders (20)
+  const purchaseOrders = [];
+  for(let i=1;i<=20;i++){
+    const sup = pick(suppliers);
+    const itemCount = rnd(1,3);
+    const items = [];
+    for(let k=0;k<itemCount;k++){
+      const p = pick(products);
+      items.push({productId:p.id, name:p.name, qty: rnd(10,100), price:p.cost});
+    }
+    const subtotal = items.reduce((s,it)=>s+it.qty*it.price,0);
+    const discount = Math.round(subtotal*(rnd(0,5)/100)*100)/100;
+    const tax = Math.round((subtotal-discount)*0.05*100)/100;
+    const total = Math.round((subtotal-discount+tax)*100)/100;
+    const status = Math.random()<0.7?'Received':'Pending';
+    purchaseOrders.push({id:`PO-${String(i).padStart(4,'0')}`, supplierId:sup.id, date: randomPastDate(200).toISOString().slice(0,10),
+      items, subtotal:Math.round(subtotal*100)/100, discount, tax, total, status});
+  }
+  saveAll('purchaseOrders', purchaseOrders);
+
+  // Stock movements derived from received POs + completed SOs
+  const stockMovements = [];
+  let smCounter=1;
+  purchaseOrders.filter(p=>p.status==='Received').forEach(po=>{
+    po.items.forEach(it=>{
+      stockMovements.push({id:`SM-${String(smCounter++).padStart(4,'0')}`, date:po.date, productId:it.productId, type:'IN', qty:it.qty, user:'System', ref:po.id});
+    });
+  });
+  completed.forEach(so=>{
+    so.items.forEach(it=>{
+      stockMovements.push({id:`SM-${String(smCounter++).padStart(4,'0')}`, date:so.date, productId:it.productId, type:'OUT', qty:it.qty, user:'System', ref:so.id});
+    });
+  });
+  saveAll('stockMovements', stockMovements);
+
+  // Expenses (30)
+  const expenseNames = {Salaries:'Monthly Salaries Payout', Rent:'Office Rent Payment', Marketing:'Ad Campaign', Utilities:'Electricity & Water Bill', Transport:'Fleet Fuel & Transport', Office:'Office Supplies Purchase', Other:'Miscellaneous Expense'};
+  const expenses = [];
+  for(let i=1;i<=30;i++){
+    const cat = pick(EXPENSE_CATEGORIES);
+    expenses.push({id:`EXP-${String(i).padStart(4,'0')}`, name:expenseNames[cat], category:cat, amount: rnd(100,5000),
+      date: randomPastDate(180).toISOString().slice(0,10), department: pick(DEPARTMENTS), paymentMethod: pick(PAYMENT_METHODS), notes:''});
+  }
+  saveAll('expenses', expenses);
+
+  // Transactions (accounting ledger) derived from completed sales, expenses, received purchases
+  const transactions = [];
+  let txCounter=1;
+  completed.forEach(so=>{ transactions.push({id:`TXN-${String(txCounter++).padStart(4,'0')}`, date:so.date, type:'Revenue', description:`Sales Order ${so.id}`, debit:0, credit:so.total}); });
+  expenses.forEach(ex=>{ transactions.push({id:`TXN-${String(txCounter++).padStart(4,'0')}`, date:ex.date, type:'Expense', description:`${ex.name} (${ex.category})`, debit:ex.amount, credit:0}); });
+  purchaseOrders.filter(p=>p.status==='Received').forEach(po=>{ transactions.push({id:`TXN-${String(txCounter++).padStart(4,'0')}`, date:po.date, type:'Purchase', description:`Purchase Order ${po.id}`, debit:po.total, credit:0}); });
+  transactions.sort((a,b)=>new Date(a.date)-new Date(b.date));
+  saveAll('transactions', transactions);
+
+  // Notifications
+  const notifications = [{id:nextIdRaw('notifications',1), title:'System Initialized', desc:'COREX ERP demo data has been generated successfully.', time:new Date().toISOString(), read:false}];
+  saveAll('notifications', notifications);
+  products.filter(p=>p.stock<=p.minStock).forEach(p=>{
+    const list = getAll('notifications');
+    list.unshift({id: nextId('notifications'), title: p.stock===0?'Out of Stock':'Low Stock', desc:`${p.name} ${p.stock===0?'is out of stock':'is low on stock ('+p.stock+' left)'}`, time:new Date().toISOString(), read:false});
+    saveAll('notifications', list);
+  });
+
+  // Audit logs
+  saveAll('auditLogs',[{id:'LOG-0001', date:new Date().toISOString(), user:'System', action:'Seeded demo database', module:'System', record:'-', status:'Success'}]);
+
+  // Settings
+  saveSettings({theme:'light', lang:'en'});
+}
+function nextIdRaw(key,n){ const prefix=ID_PREFIX[key]; return `${prefix}-${String(n).padStart(4,'0')}`; }
+function initData(){
+  if(!localStorage.getItem('corex_seeded')){ seedAll(); localStorage.setItem('corex_seeded','1'); }
+}
+function resetDemoData(){
+  Object.keys(localStorage).filter(k=>k.startsWith('corex_')).forEach(k=>localStorage.removeItem(k));
+  seedAll();
+  localStorage.setItem('corex_seeded','1');
+}
+
+/* ============================================================
+   js/auth.js
+============================================================ */
+const APP = { user:null };
+function doLogin(email,password){
+  const u = USERS.find(x=>x.email.toLowerCase()===email.toLowerCase() && x.password===password);
+  if(!u) return false;
+  APP.user = u;
+  sessionStorage.setItem('corex_session', JSON.stringify(u));
+  return true;
+}
+function doLogout(){
+  addAuditLog('User logged out','Auth', APP.user?APP.user.name:'-');
+  sessionStorage.removeItem('corex_session');
+  APP.user=null;
+  location.hash='';
+  showLogin();
+}
+function checkPermission(moduleKey){
+  if(!APP.user) return false;
+  const allowed = MODULE_ACCESS[moduleKey];
+  if(!allowed) return true;
+  return allowed.includes(APP.user.role);
+}
+
+/* ============================================================
+   js/app.js — Toast + Modal system
+============================================================ */
+function showToast(type,msg){
+  const icons={success:'✓',error:'✕',warning:'⚠',info:'ℹ'};
+  const el=document.createElement('div');
+  el.className=`toast ${type}`;
+  el.innerHTML = `<span>${icons[type]||'ℹ'}</span><div>${escapeHtml(msg)}</div>`;
+  $('#toastContainer').appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transition='opacity .3s'; setTimeout(()=>el.remove(),300); }, 3500);
+}
+function openModal(title, bodyHtml, footHtml, size=''){
+  $('#modalTitle').textContent = title;
+  $('#modalBody').innerHTML = bodyHtml;
+  $('#modalFoot').innerHTML = footHtml||'';
+  const box = $('#modalBox');
+  box.className = 'modal-box'+(size?' '+size:'');
+  $('#modalOverlay').style.display='flex';
+}
+function closeModal(){ $('#modalOverlay').style.display='none'; }
+$('#modalCloseBtn').addEventListener('click',closeModal);
+$('#modalOverlay').addEventListener('click',e=>{ if(e.target.id==='modalOverlay') closeModal(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeModal(); });
+
+function confirmModal(message, onConfirm, title='Please Confirm'){
+  openModal(title, `<p style="font-size:14px;">${escapeHtml(message)}</p>`,
+    `<button class="btn" id="cmCancel">Cancel</button><button class="btn btn-danger" id="cmOk">Confirm</button>`);
+  $('#cmCancel').addEventListener('click', closeModal);
+  $('#cmOk').addEventListener('click', ()=>{ closeModal(); onConfirm(); });
+}
+function printHTML(innerHtml){
+  $('#printArea').innerHTML = innerHtml;
+  window.print();
+}
+function exportCSV(filename, data){
+  if(!data || !data.length){ showToast('warning','No data available to export.'); return; }
+  const headers = Object.keys(data[0]);
+  const rows = [headers.join(',')];
+  data.forEach(row=>{ rows.push(headers.map(h=>`"${String(row[h]??'').toString().replace(/"/g,'""')}"`).join(',')); });
+  const blob = new Blob([rows.join('\n')], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download=filename; document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+  showToast('success', `Exported ${data.length} records to ${filename}`);
+}
+
+/* ============================================================
+   Generic Form Builder + Validation
+============================================================ */
+function buildFormFields(fields, data={}){
+  return `<div class="form-grid">` + fields.map(f=>{
+    const val = data[f.name]!==undefined && data[f.name]!==null ? data[f.name] : (f.default!==undefined?f.default:'');
+    let control='';
+    if(f.type==='select'){
+      control = `<select name="${f.name}" ${f.required?'required':''}>` +
+        (f.options||[]).map(o=>{
+          const ov = (o && o.value!==undefined)?o.value:o;
+          const ol = (o && o.label!==undefined)?o.label:o;
+          return `<option value="${escapeHtml(ov)}" ${String(val)===String(ov)?'selected':''}>${escapeHtml(ol)}</option>`;
+        }).join('') + `</select>`;
+    } else if(f.type==='textarea'){
+      control = `<textarea name="${f.name}" rows="3">${escapeHtml(val)}</textarea>`;
+    } else {
+      control = `<input type="${f.type||'text'}" name="${f.name}" value="${escapeHtml(val)}" ${f.required?'required':''} ${f.min!==undefined?`min="${f.min}"`:''} ${f.step?`step="${f.step}"`:''}>`;
+    }
+    const full = f.full ? 'style="grid-column:1/-1"' : '';
+    return `<div class="form-group" data-field="${f.name}" ${full}><label>${f.label}${f.required?' *':''}</label>${control}<span class="form-error">${f.errorMsg||'This field is required.'}</span></div>`;
+  }).join('') + `</div>`;
+}
+function validateForm(formEl, fields){
+  let valid = true;
+  fields.forEach(f=>{
+    const group = formEl.querySelector(`[data-field="${f.name}"]`);
+    const input = formEl.elements[f.name];
+    group.classList.remove('field-invalid');
+    let val = input.value.trim();
+    if(f.required && !val){ group.classList.add('field-invalid'); group.querySelector('.form-error').textContent='This field is required.'; valid=false; return; }
+    if(val && f.type==='email' && !isValidEmail(val)){ group.classList.add('field-invalid'); group.querySelector('.form-error').textContent='Enter a valid email address.'; valid=false; return; }
+    if(val && f.type==='tel' && !isValidPhone(val)){ group.classList.add('field-invalid'); group.querySelector('.form-error').textContent='Enter a valid phone number.'; valid=false; return; }
+    if(val && f.type==='number' && (isNaN(val) || Number(val) < (f.min!==undefined?f.min:-Infinity))){ group.classList.add('field-invalid'); group.querySelector('.form-error').textContent=`Enter a valid number (min ${f.min!==undefined?f.min:0}).`; valid=false; return; }
+    if(f.unique){
+      const dup = getAll(f.unique.key).find(r=>String(r[f.unique.field]).toLowerCase()===val.toLowerCase() && String(r.id)!==String(f.unique.excludeId||''));
+      if(dup){ group.classList.add('field-invalid'); group.querySelector('.form-error').textContent='This value already exists.'; valid=false; return; }
+    }
+  });
+  return valid;
+}
+function getFormData(formEl, fields){
+  const out = {};
+  fields.forEach(f=>{
+    let v = formEl.elements[f.name].value;
+    if(f.type==='number') v = parseFloat(v)||0;
+    out[f.name] = typeof v==='string' ? v.trim() : v;
+  });
+  return out;
+}
+
+/* ============================================================
+   Generic CRUD List Engine (used by Employees, Products, Warehouses,
+   Suppliers, Customers, Expenses, StockMovements, AuditLogs)
+============================================================ */
+const tableState = {};
+function crudListPage(cfg, container){
+  if(!tableState[cfg.key]) tableState[cfg.key] = {page:1, pageSize:10, search:'', sort:{key:null,dir:1}, filters:{}};
+  const st = tableState[cfg.key];
+
+  function getFiltered(){
+    let data = getAll(cfg.key).map(r=> cfg.decorate ? cfg.decorate(r) : r);
+    if(st.search){
+      const s = st.search.toLowerCase();
+      data = data.filter(row => (cfg.searchable||[]).some(k => String(row[k]||'').toLowerCase().includes(s)));
+    }
+    (cfg.filters||[]).forEach(f=>{
+      const v = st.filters[f.key];
+      if(v){ data = data.filter(row => f.match ? f.match(row,v) : String(row[f.key])===String(v)); }
+    });
+    if(st.sort.key){
+      data.sort((a,b)=>{
+        let av=a[st.sort.key], bv=b[st.sort.key];
+        if(typeof av==='number' && typeof bv==='number') return (av-bv)*st.sort.dir;
+        return String(av||'').localeCompare(String(bv||''))*st.sort.dir;
+      });
+    }
+    return data;
+  }
+
+  function rowActionsHtml(row){
+    let html = `<button class="icon-btn act-view" data-id="${row.id}" title="View">👁</button>`;
+    if(cfg.canEdit!==false) html += `<button class="icon-btn act-edit" data-id="${row.id}" title="Edit">✎</button>`;
+    if(cfg.canDelete!==false) html += `<button class="icon-btn act-delete danger" data-id="${row.id}" title="Delete">🗑</button>`;
+    (cfg.extraRowActions||[]).forEach(ea=>{ if(!ea.show || ea.show(row)) html += `<button class="icon-btn act-${ea.key}" data-id="${row.id}" title="${ea.label}">${ea.icon}</button>`; });
+    return html;
+  }
+
+  function render(){
+    const all = getFiltered();
+    const total = all.length;
+    const totalPages = Math.max(1, Math.ceil(total/st.pageSize));
+    if(st.page>totalPages) st.page = totalPages;
+    const start = (st.page-1)*st.pageSize;
+    const pageData = all.slice(start, start+st.pageSize);
+
+    container.innerHTML = `
+      <div class="page-header">
+        <div><h1>${cfg.title}</h1><p class="page-sub">${cfg.subtitle||''}</p></div>
+        <div class="page-actions">
+          ${cfg.exportable!==false?`<button class="btn btn-outline" id="btnExport">⬇ Export CSV</button>`:''}
+          ${cfg.canAdd!==false?`<button class="btn btn-primary" id="btnAdd">+ ${cfg.addLabel||('Add '+cfg.singular)}</button>`:''}
+        </div>
+      </div>
+      <div class="card">
+        <div class="toolbar">
+          <input type="text" class="input search-input" id="searchBox" placeholder="Search ${cfg.title}..." value="${escapeHtml(st.search)}">
+          <div class="filters" id="filtersBox"></div>
+          <div class="spacer"></div>
+          <select class="input page-size-select" id="pageSizeSel">
+            ${[10,25,50].map(n=>`<option value="${n}" ${st.pageSize===n?'selected':''}>${n} / page</option>`).join('')}
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr>${cfg.columns.map(c=>`<th data-sort="${c.key}" class="${st.sort.key===c.key?'sorted':''}">${c.label} ${st.sort.key===c.key?(st.sort.dir===1?'▲':'▼'):''}</th>`).join('')}<th>Actions</th></tr></thead>
+            <tbody>
+              ${pageData.length? pageData.map(row=>`<tr>${cfg.columns.map(c=>`<td>${c.render? c.render(row) : escapeHtml(row[c.key]??'')}</td>`).join('')}<td class="row-actions">${rowActionsHtml(row)}</td></tr>`).join('') : `<tr><td colspan="${cfg.columns.length+1}" class="empty-cell">No records found</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <span>Showing ${total? start+1:0}-${Math.min(start+st.pageSize,total)} of ${total}</span>
+          <div class="page-btns">
+            <button class="btn btn-sm" id="prevPage" ${st.page<=1?'disabled':''}>‹ Prev</button>
+            <span>Page ${st.page} / ${totalPages}</span>
+            <button class="btn btn-sm" id="nextPage" ${st.page>=totalPages?'disabled':''}>Next ›</button>
+          </div>
+        </div>
+      </div>`;
+
+    const filtersBox = $('#filtersBox', container);
+    (cfg.filters||[]).forEach(f=>{
+      const sel = document.createElement('select');
+      sel.className = 'input filter-select';
+      sel.innerHTML = `<option value="">${f.label}: All</option>` + f.options.map(o=>{
+        const ov=(o&&o.value!==undefined)?o.value:o, ol=(o&&o.label!==undefined)?o.label:o;
+        return `<option value="${escapeHtml(ov)}" ${st.filters[f.key]===String(ov)?'selected':''}>${escapeHtml(ol)}</option>`;
+      }).join('');
+      sel.addEventListener('change', e=>{ st.filters[f.key]=e.target.value; st.page=1; render(); });
+      filtersBox.appendChild(sel);
+    });
+
+    $('#searchBox',container).addEventListener('input', e=>{ st.search=e.target.value; st.page=1; render(); });
+    $('#pageSizeSel',container).addEventListener('change', e=>{ st.pageSize=parseInt(e.target.value); st.page=1; render(); });
+    const prevBtn=$('#prevPage',container); if(prevBtn) prevBtn.addEventListener('click', ()=>{ st.page--; render(); });
+    const nextBtn=$('#nextPage',container); if(nextBtn) nextBtn.addEventListener('click', ()=>{ st.page++; render(); });
+    $$('th[data-sort]',container).forEach(th=>th.addEventListener('click',()=>{
+      const k=th.dataset.sort;
+      if(st.sort.key===k) st.sort.dir*=-1; else { st.sort.key=k; st.sort.dir=1; }
+      render();
+    }));
+    const addBtn=$('#btnAdd',container); if(addBtn) addBtn.addEventListener('click', ()=>openRecordForm(cfg,null,render));
+    const expBtn=$('#btnExport',container); if(expBtn) expBtn.addEventListener('click', ()=>exportCSV(`${cfg.key}.csv`, getFiltered().map(cfg.exportMap||(r=>r))));
+    $$('.act-view',container).forEach(b=>b.addEventListener('click', ()=> cfg.onView ? cfg.onView(b.dataset.id, render) : openRecordForm(cfg, findById(cfg.key,b.dataset.id), render, true)));
+    $$('.act-edit',container).forEach(b=>b.addEventListener('click', ()=> openRecordForm(cfg, findById(cfg.key,b.dataset.id), render)));
+    $$('.act-delete',container).forEach(b=>b.addEventListener('click', ()=> confirmDeleteRecord(cfg, b.dataset.id, render)));
+    (cfg.extraRowActions||[]).forEach(ea=>{ $$(`.act-${ea.key}`,container).forEach(b=>b.addEventListener('click', ()=> ea.handler(b.dataset.id, render))); });
+  }
+  render();
+}
+
+function openRecordForm(cfg, record, onDone, readOnly=false){
+  const isNew = !record;
+  const fields = cfg.fields.map(f=>{
+    if(f.unique) f.unique.excludeId = record?record.id:null;
+    return f;
+  });
+  const body = buildFormFields(fields, record||{});
+  openModal(`${readOnly?'View':(isNew?'Add':'Edit')} ${cfg.singular}`,
+    `<form id="crudForm">${body}</form>`,
+    readOnly? `<button class="btn" id="fCancel">Close</button>` :
+    `<button class="btn" id="fCancel">Cancel</button><button class="btn btn-primary" id="fSave">${isNew?'Create':'Save Changes'}</button>`,
+    cfg.modalSize||'');
+  if(readOnly){ $$('#crudForm input,#crudForm select,#crudForm textarea').forEach(el=>el.disabled=true); }
+  $('#fCancel').addEventListener('click', closeModal);
+  const saveBtn = $('#fSave');
+  if(saveBtn){
+    saveBtn.addEventListener('click', ()=>{
+      const formEl = $('#crudForm');
+      if(!validateForm(formEl, fields)) { showToast('error','Please fix the highlighted errors.'); return; }
+      const data = getFormData(formEl, fields);
+      let list = getAll(cfg.key);
+      if(isNew){
+        const rec = Object.assign({id: nextId(cfg.key)}, data);
+        if(cfg.beforeCreate) cfg.beforeCreate(rec);
+        list.push(rec);
+        saveAll(cfg.key, list);
+        addAuditLog(`Created ${cfg.singular}: ${rec[cfg.displayField||'name']||rec.id}`, cfg.title, rec.id);
+        if(cfg.afterCreate) cfg.afterCreate(rec);
+        showToast('success', `${cfg.singular} added successfully.`);
+      } else {
+        list = list.map(r=> r.id===record.id ? Object.assign({}, r, data) : r);
+        saveAll(cfg.key, list);
+        addAuditLog(`Updated ${cfg.singular}: ${data[cfg.displayField||'name']||record.id}`, cfg.title, record.id);
+        if(cfg.afterUpdate) cfg.afterUpdate(Object.assign({},record,data), record);
+        showToast('success', `${cfg.singular} updated successfully.`);
+      }
+      closeModal();
+      onDone();
+      refreshDashboardIfActive();
+    });
+  }
+}
+function confirmDeleteRecord(cfg, id, onDone){
+  confirmModal(`Delete this ${cfg.singular.toLowerCase()}? This action cannot be undone.`, ()=>{
+    const rec = findById(cfg.key, id);
+    let list = getAll(cfg.key).filter(r=>String(r.id)!==String(id));
+    saveAll(cfg.key, list);
+    addAuditLog(`Deleted ${cfg.singular}: ${rec?(rec[cfg.displayField||'name']||id):id}`, cfg.title, id);
+    if(cfg.afterDelete) cfg.afterDelete(rec);
+    showToast('success', `${cfg.singular} deleted.`);
+    onDone();
+    refreshDashboardIfActive();
+  }, 'Confirm Delete');
+}
+function refreshDashboardIfActive(){ if(location.hash.replace('#','')==='dashboard'||!location.hash) renderDashboard($('#pageContent')); refreshNotifBadge(); }
+
+/* ============================================================
+   Inventory helpers — stock adjustment shared by Sales & Purchasing
+============================================================ */
+function adjustStock(productId, qty, type, ref, user){
+  const products = getAll('products');
+  const p = products.find(x=>x.id===productId);
+  if(!p) return;
+  p.stock = type==='OUT' ? Math.max(0, p.stock - qty) : p.stock + qty;
+  saveAll('products', products);
+  const sm = getAll('stockMovements');
+  sm.unshift({id: nextId('stockMovements'), date: todayStr(), productId, type, qty, user: user||(APP.user?APP.user.name:'System'), ref});
+  saveAll('stockMovements', sm);
+  if(p.stock <= p.minStock){
+    addNotification(p.stock===0?'Out of Stock':'Low Stock', `${p.name} ${p.stock===0?'is out of stock':'is low on stock ('+p.stock+' left)'}`);
+  }
+}
+function pushTransaction(type, description, debit=0, credit=0, date=null){
+  const tx = getAll('transactions');
+  tx.push({id: nextId('transactions'), date: date||todayStr(), type, description, debit, credit});
+  saveAll('transactions', tx);
+}
+
+/* ============================================================
+   Sidebar / Topbar / Router
+============================================================ */
+const NAV_GROUPS = [
+  {label:null, items:[{key:'dashboard',label:'Dashboard',icon:'📊'}]},
+  {label:'HR Management', items:[{key:'employees',label:'Employees',icon:'👥'},{key:'attendance',label:'Attendance',icon:'🕐'},{key:'payroll',label:'Payroll',icon:'💰'}]},
+  {label:'Inventory', items:[{key:'products',label:'Products',icon:'📦'},{key:'warehouses',label:'Warehouses',icon:'🏬'},{key:'stockMovements',label:'Stock Movements',icon:'🔄'}]},
+  {label:'Purchasing', items:[{key:'purchaseOrders',label:'Purchase Orders',icon:'🧾'},{key:'suppliers',label:'Suppliers',icon:'🚚'}]},
+  {label:'Sales', items:[{key:'salesOrders',label:'Sales Orders',icon:'🛒'},{key:'customers',label:'Customers',icon:'🧑‍💼'},{key:'invoices',label:'Invoices',icon:'📄'}]},
+  {label:'Finance', items:[{key:'accounting',label:'Accounting',icon:'📒'},{key:'expenses',label:'Expenses',icon:'💵'}]},
+  {label:null, items:[{key:'reports',label:'Reports',icon:'📈'},{key:'notifications',label:'Notifications',icon:'🔔'},{key:'auditLogs',label:'Audit Logs',icon:'🛡'},{key:'settings',label:'Settings',icon:'⚙️'}]},
+];
+function renderSidebar(){
+  const nav = $('#sidebarNav');
+  let html='';
+  NAV_GROUPS.forEach(group=>{
+    const visibleItems = group.items.filter(it=>checkPermission(it.key));
+    if(!visibleItems.length) return;
+    if(group.label) html += `<div class="nav-group-label">${group.label}</div>`;
+    visibleItems.forEach(it=>{
+      html += `<div class="nav-item" data-nav="${it.key}"><span class="nav-icon">${it.icon}</span><span>${it.label}</span></div>`;
+    });
+  });
+  nav.innerHTML = html;
+  $$('.nav-item',nav).forEach(el=>el.addEventListener('click', ()=>{ location.hash = el.dataset.nav; if(window.innerWidth<=768) $('#sidebar').classList.remove('open'); }));
+}
+function setActiveNav(key){
+  $$('.nav-item').forEach(el=>el.classList.toggle('active', el.dataset.nav===key));
+}
+const MODULE_RENDERERS = {};
+function route(){
+  let key = location.hash.replace('#','') || 'dashboard';
+  if(!MODULE_RENDERERS[key]) key='dashboard';
+  const container = $('#pageContent');
+  if(!checkPermission(key)){
+    container.innerHTML = `<div class="access-denied"><div class="emoji">🚫</div><h2>Access Denied</h2><p>You don't have permission to view this module (${key}). Contact your administrator if you believe this is an error.</p><button class="btn btn-primary" style="margin-top:14px;" onclick="location.hash='dashboard'">Go to Dashboard</button></div>`;
+    setActiveNav('');
+    return;
+  }
+  document.title = `COREX ERP — ${key.charAt(0).toUpperCase()+key.slice(1)}`;
+  setActiveNav(key);
+  MODULE_RENDERERS[key](container);
+}
+window.addEventListener('hashchange', route);
+
+/* ============================================================
+   Topbar interactions: theme, language, notifications, user menu
+============================================================ */
+function applyTheme(theme){
+  document.documentElement.setAttribute('data-theme', theme);
+  $('#themeBtn').textContent = theme==='dark' ? '☀️' : '🌙';
+  const s = getSettings(); s.theme=theme; saveSettings(s);
+}
+function applyLang(lang){
+  document.documentElement.dir = lang==='ar' ? 'rtl' : 'ltr';
+  document.documentElement.lang = lang;
+  $('#langBtn').textContent = lang==='ar' ? 'AR' : 'EN';
+  const s = getSettings(); s.lang=lang; saveSettings(s);
+}
+$('#themeBtn').addEventListener('click', ()=>{
+  const cur = document.documentElement.getAttribute('data-theme')==='dark' ? 'light':'dark';
+  applyTheme(cur);
+});
+$('#langBtn').addEventListener('click', ()=>{
+  const cur = document.documentElement.dir==='rtl' ? 'en':'ar';
+  applyLang(cur);
+});
+$('#hamburgerBtn').addEventListener('click', ()=> $('#sidebar').classList.toggle('open'));
+$('#logoutBtn').addEventListener('click', ()=> confirmModal('Are you sure you want to logout?', doLogout, 'Logout'));
+$('#notifBtn').addEventListener('click', (e)=>{ e.stopPropagation(); renderNotifPanel(); const p=$('#notifPanel'); p.style.display = p.style.display==='block'?'none':'block'; });
+document.addEventListener('click', (e)=>{
+  if(!e.target.closest('#notifPanel') && !e.target.closest('#notifBtn')) $('#notifPanel').style.display='none';
+  if(!e.target.closest('.global-search-wrap')) $('#globalResults').style.display='none';
+});
+function renderNotifPanel(){
+  const list = getAll('notifications').sort((a,b)=>new Date(b.time)-new Date(a.time)).slice(0,25);
+  $('#notifList').innerHTML = list.length ? list.map(n=>`
+    <div class="notif-item ${n.read?'':'unread'}" data-id="${n.id}">
+      <b>${escapeHtml(n.title)}</b>${escapeHtml(n.desc)}<div><span>${timeAgo(n.time)}</span></div>
+    </div>`).join('') : `<div class="notif-item">No notifications</div>`;
+  $$('.notif-item[data-id]').forEach(el=>el.addEventListener('click', ()=>{
+    const arr = getAll('notifications').map(n=> n.id===el.dataset.id ? Object.assign({},n,{read:true}) : n);
+    saveAll('notifications', arr);
+    refreshNotifBadge(); renderNotifPanel();
+  }));
+}
+$('#markAllReadBtn').addEventListener('click', ()=>{
+  const arr = getAll('notifications').map(n=>Object.assign({},n,{read:true}));
+  saveAll('notifications', arr);
+  refreshNotifBadge(); renderNotifPanel();
+  showToast('success','All notifications marked as read.');
+});
+
+/* Global search */
+$('#globalSearch').addEventListener('input', e=>{
+  const q = e.target.value.trim().toLowerCase();
+  const box = $('#globalResults');
+  if(!q){ box.style.display='none'; return; }
+  const groups = [
+    {label:'Employees', module:'employees', items: getAll('employees').filter(x=>x.name.toLowerCase().includes(q)||x.email.toLowerCase().includes(q)).slice(0,4).map(x=>({title:x.name, sub:x.email, id:x.id}))},
+    {label:'Customers', module:'customers', items: getAll('customers').filter(x=>x.name.toLowerCase().includes(q)).slice(0,4).map(x=>({title:x.name, sub:x.email, id:x.id}))},
+    {label:'Products', module:'products', items: getAll('products').filter(x=>x.name.toLowerCase().includes(q)||x.id.toLowerCase().includes(q)).slice(0,4).map(x=>({title:x.name, sub:x.id, id:x.id}))},
+    {label:'Suppliers', module:'suppliers', items: getAll('suppliers').filter(x=>x.company.toLowerCase().includes(q)).slice(0,4).map(x=>({title:x.company, sub:x.email, id:x.id}))},
+    {label:'Sales Orders', module:'salesOrders', items: getAll('salesOrders').filter(x=>x.id.toLowerCase().includes(q)).slice(0,4).map(x=>({title:x.id, sub:fmt(x.total), id:x.id}))},
+    {label:'Invoices', module:'invoices', items: getAll('invoices').filter(x=>x.id.toLowerCase().includes(q)).slice(0,4).map(x=>({title:x.id, sub:fmt(x.total), id:x.id}))},
+  ].filter(g=>g.items.length);
+  if(!groups.length){ box.innerHTML=`<div class="gr-item">No results found for "${escapeHtml(q)}"</div>`; box.style.display='block'; return; }
+  box.innerHTML = groups.map(g=>`<div class="gr-group">${g.label}</div>` + g.items.map(it=>`<div class="gr-item" data-module="${g.module}" data-search="${escapeHtml(it.sub&&g.module==='products'?it.sub:it.title)}"><b>${escapeHtml(it.title)}</b><small>${escapeHtml(it.sub)}</small></div>`).join('')).join('');
+  box.style.display='block';
+  $$('.gr-item[data-module]',box).forEach(el=>el.addEventListener('click', ()=>{
+    const mod = el.dataset.module;
+    if(!tableState[mod]) tableState[mod]={page:1,pageSize:10,search:'',sort:{key:null,dir:1},filters:{}};
+    tableState[mod].search = el.dataset.search;
+    tableState[mod].page=1;
+    box.style.display='none'; $('#globalSearch').value='';
+    location.hash = mod;
+    if(location.hash.replace('#','')===mod) route();
+  }));
+});
+
+/* ============================================================
+   js/dashboard.js
+============================================================ */
+function renderDashboard(container){
+  const sales = getAll('salesOrders'), expenses = getAll('expenses'), products = getAll('products'),
+        employees = getAll('employees'), customers = getAll('customers'), invoices = getAll('invoices'),
+        notifications = getAll('notifications'), audits = getAll('auditLogs');
+  const revenue = sales.filter(s=>s.status==='Completed').reduce((s,o)=>s+o.total,0);
+  const totalExpenses = expenses.reduce((s,e)=>s+e.amount,0);
+  const netProfit = revenue - totalExpenses;
+  const inventoryValue = products.reduce((s,p)=>s+p.cost*p.stock,0);
+  const lowStock = products.filter(p=>p.stock<=p.minStock);
+
+  const cards = [
+    {label:'Total Revenue', val:fmt(revenue), icon:'💰', bg:'#DCFCE7', fg:'#166534'},
+    {label:'Total Expenses', val:fmt(totalExpenses), icon:'💸', bg:'#FEE2E2', fg:'#991B1B'},
+    {label:'Net Profit', val:fmt(netProfit), icon:'📈', bg: netProfit>=0?'#DBEAFE':'#FEE2E2', fg: netProfit>=0?'#1E40AF':'#991B1B'},
+    {label:'Employees', val:employees.length, icon:'👥', bg:'#EDE9FE', fg:'#5B21B6'},
+    {label:'Customers', val:customers.length, icon:'🧑‍💼', bg:'#FEF3C7', fg:'#92400E'},
+    {label:'Products', val:products.length, icon:'📦', bg:'#E0F2FE', fg:'#075985'},
+    {label:'Sales Orders', val:sales.length, icon:'🛒', bg:'#FCE7F3', fg:'#9D174D'},
+    {label:'Inventory Value', val:fmt(inventoryValue), icon:'🏬', bg:'#F1F5F9', fg:'#334155'},
+  ];
+
+  // last 6 months revenue vs expense
+  const months=[];
+  for(let i=5;i>=0;i--){ const d=new Date(); d.setMonth(d.getMonth()-i); months.push({key:d.toISOString().slice(0,7), label:d.toLocaleString('en-US',{month:'short'})}); }
+  const monthData = months.map(m=>{
+    const rev = sales.filter(s=>s.status==='Completed' && s.date.slice(0,7)===m.key).reduce((s,o)=>s+o.total,0);
+    const exp = expenses.filter(e=>e.date.slice(0,7)===m.key).reduce((s,e)=>s+e.amount,0);
+    return {label:m.label, rev, exp};
+  });
+  const maxVal = Math.max(1, ...monthData.map(m=>Math.max(m.rev,m.exp)));
+
+  container.innerHTML = `
+    <div class="page-header"><div><h1>Dashboard</h1><p class="page-sub">Welcome back, ${escapeHtml(APP.user.name)} — here's what's happening today.</p></div></div>
+    <div class="kpi-grid">
+      ${cards.map(c=>`<div class="kpi-card"><div class="kpi-top"><div class="kpi-icon" style="background:${c.bg};color:${c.fg}">${c.icon}</div></div><div class="kpi-val">${c.val}</div><div class="kpi-label">${c.label}</div></div>`).join('')}
+    </div>
+    <div class="dash-grid">
+      <div class="card">
+        <h3>Revenue vs Expenses (Last 6 Months)</h3>
+        ${monthData.map(m=>`
+          <div class="bar-row"><span style="width:34px;">${m.label}</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${(m.rev/maxVal*100).toFixed(1)}%;background:var(--success)"></div></div>
+            <span style="width:70px;text-align:right;">${fmt(m.rev)}</span>
+          </div>
+          <div class="bar-row"><span style="width:34px;"></span>
+            <div class="bar-track"><div class="bar-fill" style="width:${(m.exp/maxVal*100).toFixed(1)}%;background:var(--danger)"></div></div>
+            <span style="width:70px;text-align:right;">${fmt(m.exp)}</span>
+          </div>`).join('')}
+        <p style="font-size:11.5px;color:var(--text-muted);margin-top:6px;"><span style="color:var(--success)">■</span> Revenue &nbsp; <span style="color:var(--danger)">■</span> Expenses</p>
+      </div>
+      <div class="card">
+        <h3>Low Stock Alerts (${lowStock.length})</h3>
+        <ul class="mini-list">
+          ${lowStock.length? lowStock.slice(0,6).map(p=>`<li><span>${escapeHtml(p.name)}</span><span class="badge ${p.stock===0?'badge-red':'badge-yellow'}">${p.stock===0?'OUT':'LOW'} (${p.stock})</span></li>`).join('') : '<li>No alerts — stock levels healthy.</li>'}
+        </ul>
+      </div>
+    </div>
+    <div class="dash-grid">
+      <div class="card">
+        <h3>Recent Sales Orders</h3>
+        <ul class="mini-list">
+          ${sales.slice(-6).reverse().map(s=>{const c=findById('customers',s.customerId);return `<li><span>${s.id} — ${escapeHtml(c?c.name:'—')}</span><span class="badge ${s.status==='Completed'?'badge-green':s.status==='Cancelled'?'badge-red':'badge-yellow'}">${s.status}</span></li>`;}).join('')}
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Recent Activity</h3>
+        <ul class="mini-list">
+          ${audits.slice(0,6).map(a=>`<li><span>${escapeHtml(a.action)}</span><span style="color:var(--text-muted)">${timeAgo(a.date)}</span></li>`).join('')}
+        </ul>
+      </div>
+    </div>`;
+}
+
+/* ============================================================
+   js/employees.js
+============================================================ */
+function renderEmployees(container){
+  crudListPage({
+    key:'employees', title:'Employees', subtitle:'Manage employee records across the organization.', singular:'Employee', displayField:'name',
+    searchable:['name','email','phone','id'],
+    filters:[{key:'department',label:'Department',options:DEPARTMENTS},{key:'status',label:'Status',options:['Active','On Leave','Inactive']}],
+    columns:[
+      {key:'id',label:'ID'}, {key:'name',label:'Name'}, {key:'email',label:'Email'}, {key:'phone',label:'Phone'},
+      {key:'department',label:'Department'}, {key:'position',label:'Position'},
+      {key:'salary',label:'Salary',render:r=>fmt(r.salary)}, {key:'joinDate',label:'Join Date',render:r=>fmtDate(r.joinDate)},
+      {key:'status',label:'Status',render:r=>`<span class="badge ${r.status==='Active'?'badge-green':r.status==='On Leave'?'badge-yellow':'badge-red'}">${r.status}</span>`},
+    ],
+    fields:[
+      {name:'name',label:'Full Name',required:true},
+      {name:'email',label:'Email',type:'email',required:true,unique:{key:'employees',field:'email'}},
+      {name:'phone',label:'Phone',type:'tel',required:true},
+      {name:'department',label:'Department',type:'select',required:true,options:DEPARTMENTS},
+      {name:'position',label:'Position',type:'select',required:true,options:POSITIONS},
+      {name:'salary',label:'Salary ($)',type:'number',required:true,min:0,step:'0.01'},
+      {name:'joinDate',label:'Join Date',type:'date',required:true},
+      {name:'status',label:'Status',type:'select',required:true,options:['Active','On Leave','Inactive']},
+    ],
+    afterCreate:(rec)=>addNotification('New Employee', `${rec.name} has been added to ${rec.department}.`),
+  }, container);
+}
+
+/* ============================================================
+   js/attendance.js
+============================================================ */
+function renderAttendance(container){
+  const employees = getAll('employees').filter(e=>e.status!=='Inactive');
+  const today = todayStr();
+  let attRecords = getAll('attendance');
+
+  function calcHours(ci,co){ if(!ci||!co) return 0; const [ch,cm]=ci.split(':').map(Number),[oh,om]=co.split(':').map(Number); return Math.max(0,Math.round(((oh+om/60)-(ch+cm/60))*100)/100); }
+
+  function renderAll(){
+    attRecords = getAll('attendance');
+    const todays = employees.map(e=> ({emp:e, rec: attRecords.find(a=>a.employeeId===e.id && a.date===today)}));
+
+    container.innerHTML = `
+      <div class="page-header"><div><h1>Attendance</h1><p class="page-sub">Track daily check-in / check-out and working hours.</p></div>
+        <div class="page-actions"><button class="btn btn-outline" id="btnExportAtt">⬇ Export CSV</button><button class="btn btn-primary" id="btnAddAtt">+ Add Manual Record</button></div>
+      </div>
+      <div class="card" style="margin-bottom:16px;">
+        <h3 style="margin-bottom:12px;">Today — ${fmtDate(today)}</h3>
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>Employee</th><th>Department</th><th>Check In</th><th>Check Out</th><th>Hours</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>${todays.map(({emp,rec})=>`
+          <tr>
+            <td>${escapeHtml(emp.name)}</td><td>${escapeHtml(emp.department)}</td>
+            <td>${rec&&rec.checkIn?rec.checkIn:'—'}</td><td>${rec&&rec.checkOut?rec.checkOut:'—'}</td>
+            <td>${rec?rec.hours:'—'}</td>
+            <td>${rec?`<span class="badge ${rec.status==='Late'?'badge-yellow':'badge-green'}">${rec.status}</span>`:'<span class="badge badge-gray">Not Checked In</span>'}</td>
+            <td>${!rec? `<button class="btn btn-sm btn-primary act-checkin" data-emp="${emp.id}">Check In</button>` : (!rec.checkOut? `<button class="btn btn-sm btn-success act-checkout" data-emp="${emp.id}">Check Out</button>` : '<span style="color:var(--text-muted);font-size:11.5px;">Completed</span>')}</td>
+          </tr>`).join('')}</tbody></table></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:12px;">Attendance History</h3>
+        <div class="toolbar">
+          <input class="input search-input" id="attSearch" placeholder="Search employee...">
+          <div class="filters">
+            <select class="input filter-select" id="attStatusFilter"><option value="">Status: All</option><option>Present</option><option>Late</option></select>
+            <input type="date" class="input" id="attDateFilter">
+          </div>
+        </div>
+        <div class="table-wrap"><table class="data-table" id="attHistTable"><thead><tr><th>Date</th><th>Employee</th><th>Check In</th><th>Check Out</th><th>Hours</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+      </div>`;
+
+    function renderHistory(){
+      const s = $('#attSearch',container).value.toLowerCase();
+      const statusF = $('#attStatusFilter',container).value;
+      const dateF = $('#attDateFilter',container).value;
+      let list = getAll('attendance').map(a=>Object.assign({},a,{empName: (findById('employees',a.employeeId)||{}).name||'—'}));
+      list = list.filter(a=> (!s || a.empName.toLowerCase().includes(s)) && (!statusF||a.status===statusF) && (!dateF||a.date===dateF));
+      list.sort((a,b)=>new Date(b.date)-new Date(a.date));
+      $('#attHistTable tbody',container).innerHTML = list.length? list.slice(0,80).map(a=>`<tr><td>${fmtDate(a.date)}</td><td>${escapeHtml(a.empName)}</td><td>${a.checkIn||'—'}</td><td>${a.checkOut||'—'}</td><td>${a.hours}</td><td><span class="badge ${a.status==='Late'?'badge-yellow':'badge-green'}">${a.status}</span></td></tr>`).join('') : '<tr><td colspan="6" class="empty-cell">No records found</td></tr>';
+    }
+    renderHistory();
+    $('#attSearch',container).addEventListener('input',renderHistory);
+    $('#attStatusFilter',container).addEventListener('change',renderHistory);
+    $('#attDateFilter',container).addEventListener('change',renderHistory);
+
+    $$('.act-checkin',container).forEach(b=>b.addEventListener('click', ()=>{
+      const list = getAll('attendance');
+      const now = new Date(); const ci = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      list.push({id: nextId('attendance'), employeeId:b.dataset.emp, date: today, checkIn:ci, checkOut:'', hours:0, status: now.getHours()>9?'Late':'Present'});
+      saveAll('attendance', list);
+      addAuditLog(`Checked in employee ${b.dataset.emp}`,'Attendance', b.dataset.emp);
+      showToast('success','Checked in successfully.');
+      renderAll();
+    }));
+    $$('.act-checkout',container).forEach(b=>b.addEventListener('click', ()=>{
+      const list = getAll('attendance');
+      const now = new Date(); const co = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      const idx = list.findIndex(a=>a.employeeId===b.dataset.emp && a.date===today);
+      if(idx>-1){ list[idx].checkOut=co; list[idx].hours=calcHours(list[idx].checkIn,co); saveAll('attendance',list); }
+      addAuditLog(`Checked out employee ${b.dataset.emp}`,'Attendance', b.dataset.emp);
+      showToast('success','Checked out successfully.');
+      renderAll();
+    }));
+    $('#btnExportAtt',container).addEventListener('click', ()=>exportCSV('attendance.csv', getAll('attendance')));
+    $('#btnAddAtt',container).addEventListener('click', ()=>{
+      const empOptions = employees.map(e=>({value:e.id,label:e.name}));
+      openModal('Add Manual Attendance Record', `<form id="attForm">${buildFormFields([
+        {name:'employeeId',label:'Employee',type:'select',required:true,options:empOptions},
+        {name:'date',label:'Date',type:'date',required:true,default:today},
+        {name:'checkIn',label:'Check In',type:'time',required:true},
+        {name:'checkOut',label:'Check Out',type:'time'},
+      ])}</form>`, `<button class="btn" id="attCancel">Cancel</button><button class="btn btn-primary" id="attSave">Add Record</button>`);
+      $('#attCancel').addEventListener('click',closeModal);
+      $('#attSave').addEventListener('click', ()=>{
+        const f = $('#attForm');
+        const employeeId=f.employeeId.value, date=f.date.value, checkIn=f.checkIn.value, checkOut=f.checkOut.value;
+        if(!employeeId||!date||!checkIn){ showToast('error','Please fill all required fields.'); return; }
+        const hours = calcHours(checkIn,checkOut);
+        const list = getAll('attendance');
+        list.push({id: nextId('attendance'), employeeId, date, checkIn, checkOut, hours, status: parseInt(checkIn)>9?'Late':'Present'});
+        saveAll('attendance', list);
+        addAuditLog('Added manual attendance record','Attendance', employeeId);
+        showToast('success','Attendance record added.');
+        closeModal(); renderAll();
+      });
+    });
+  }
+  renderAll();
+}
+
+/* ============================================================
+   js/payroll.js
+============================================================ */
+function renderPayroll(container){
+  function renderAll(){
+    const payroll = getAll('payroll').map(p=>Object.assign({},p,{empName:(findById('employees',p.employeeId)||{}).name||'—'}));
+    container.innerHTML = `
+      <div class="page-header"><div><h1>Payroll</h1><p class="page-sub">Generate and manage employee payroll records.</p></div>
+        <div class="page-actions"><button class="btn btn-outline" id="btnExportPay">⬇ Export CSV</button><button class="btn btn-primary" id="btnGenPay">+ Generate Payroll</button></div>
+      </div>
+      <div class="card">
+        <div class="toolbar"><input class="input search-input" id="paySearch" placeholder="Search employee..."></div>
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>ID</th><th>Employee</th><th>Month</th><th>Basic</th><th>Allowances</th><th>Deductions</th><th>Gross</th><th>Net</th><th>Actions</th></tr></thead>
+        <tbody id="payBody"></tbody></table></div>
+      </div>`;
+    function renderRows(){
+      const s = $('#paySearch',container).value.toLowerCase();
+      const list = payroll.filter(p=>p.empName.toLowerCase().includes(s)).sort((a,b)=>new Date(b.date)-new Date(a.date));
+      $('#payBody',container).innerHTML = list.length? list.map(p=>`
+        <tr><td>${p.id}</td><td>${escapeHtml(p.empName)}</td><td>${p.month}</td><td>${fmt(p.basic)}</td><td>${fmt(p.allowances)}</td><td>${fmt(p.deductions)}</td><td>${fmt(p.gross)}</td><td><b>${fmt(p.net)}</b></td>
+        <td class="row-actions"><button class="icon-btn act-edit-pay" data-id="${p.id}" title="Edit">✎</button><button class="icon-btn danger act-del-pay" data-id="${p.id}" title="Delete">🗑</button></td></tr>`).join('') : '<tr><td colspan="9" class="empty-cell">No payroll records</td></tr>';
+      $$('.act-edit-pay',container).forEach(b=>b.addEventListener('click', ()=>editPayroll(b.dataset.id)));
+      $$('.act-del-pay',container).forEach(b=>b.addEventListener('click', ()=>{
+        confirmModal('Delete this payroll record?', ()=>{
+          saveAll('payroll', getAll('payroll').filter(p=>p.id!==b.dataset.id));
+          addAuditLog('Deleted payroll record','Payroll', b.dataset.id);
+          showToast('success','Payroll record deleted.'); renderAll();
+        });
+      }));
+    }
+    renderRows();
+    $('#paySearch',container).addEventListener('input',renderRows);
+    $('#btnExportPay',container).addEventListener('click', ()=>exportCSV('payroll.csv', payroll));
+    $('#btnGenPay',container).addEventListener('click', openGenerateModal);
+  }
+
+  function editPayroll(id){
+    const rec = findById('payroll', id);
+    openModal('Edit Payroll Record', `<form id="pForm">${buildFormFields([
+      {name:'basic',label:'Basic Salary',type:'number',required:true,min:0},
+      {name:'allowances',label:'Allowances',type:'number',required:true,min:0},
+      {name:'deductions',label:'Deductions',type:'number',required:true,min:0},
+    ], rec)}</form>`, `<button class="btn" id="pCancel">Cancel</button><button class="btn btn-primary" id="pSave">Save</button>`);
+    $('#pCancel').addEventListener('click',closeModal);
+    $('#pSave').addEventListener('click', ()=>{
+      const f=$('#pForm'); const basic=parseFloat(f.basic.value)||0, allowances=parseFloat(f.allowances.value)||0, deductions=parseFloat(f.deductions.value)||0;
+      const gross=basic+allowances, net=gross-deductions;
+      const list = getAll('payroll').map(p=>p.id===id?Object.assign({},p,{basic,allowances,deductions,gross,net}):p);
+      saveAll('payroll', list);
+      addAuditLog('Updated payroll record','Payroll', id);
+      showToast('success','Payroll record updated.');
+      closeModal(); renderAll();
+    });
+  }
+
+  function openGenerateModal(){
+    const now = new Date(); const monthStr = now.toISOString().slice(0,7);
+    openModal('Generate Monthly Payroll', `<form id="genForm">${buildFormFields([
+      {name:'month',label:'Payroll Month',type:'month',required:true,default:monthStr},
+      {name:'allowancePct',label:'Allowance % of Salary',type:'number',required:true,min:0,default:10},
+      {name:'deductionPct',label:'Deduction % of Salary',type:'number',required:true,min:0,default:5},
+    ])}</form><p style="font-size:12px;color:var(--text-muted);margin-top:8px;">This generates a payroll record for every Active employee who doesn't already have one for the selected month.</p>`,
+    `<button class="btn" id="genCancel">Cancel</button><button class="btn btn-primary" id="genSave">Generate</button>`);
+    $('#genCancel').addEventListener('click',closeModal);
+    $('#genSave').addEventListener('click', ()=>{
+      const f=$('#genForm'); const month=f.month.value, aPct=parseFloat(f.allowancePct.value)||0, dPct=parseFloat(f.deductionPct.value)||0;
+      if(!month){ showToast('error','Please select a month.'); return; }
+      const employees = getAll('employees').filter(e=>e.status==='Active');
+      let list = getAll('payroll');
+      let created=0;
+      employees.forEach(e=>{
+        if(list.find(p=>p.employeeId===e.id && p.month===month)) return;
+        const allowances=Math.round(e.salary*aPct/100), deductions=Math.round(e.salary*dPct/100);
+        list.push({id: nextId('payroll'), employeeId:e.id, month, basic:e.salary, allowances, deductions, gross:e.salary+allowances, net:e.salary+allowances-deductions, date: todayStr()});
+        created++;
+      });
+      saveAll('payroll', list);
+      addAuditLog(`Generated payroll for ${created} employees (${month})`,'Payroll','-');
+      showToast('success', `Payroll generated for ${created} employee(s).`);
+      closeModal(); renderAll();
+    });
+  }
+  renderAll();
+}
+
+/* ============================================================
+   js/inventory.js — Products, Warehouses, Stock Movements
+============================================================ */
+function stockBadge(p){
+  if(p.stock===0) return '<span class="badge badge-red">OUT OF STOCK</span>';
+  if(p.stock<=p.minStock) return '<span class="badge badge-yellow">LOW STOCK</span>';
+  return '<span class="badge badge-green">IN STOCK</span>';
+}
+function renderProducts(container){
+  const warehouses = getAll('warehouses').map(w=>w.name);
+  const suppliers = getAll('suppliers');
+  crudListPage({
+    key:'products', title:'Products', subtitle:'Manage catalog, pricing and stock levels.', singular:'Product', displayField:'name', modalSize:'',
+    searchable:['name','id','category'],
+    filters:[
+      {key:'category',label:'Category',options:PRODUCT_CATEGORIES},
+      {key:'warehouse',label:'Warehouse',options:warehouses},
+      {key:'stockStatus',label:'Stock Status',options:['In Stock','Low Stock','Out of Stock'],match:(row,v)=>{
+        if(v==='Out of Stock') return row.stock===0;
+        if(v==='Low Stock') return row.stock>0 && row.stock<=row.minStock;
+        return row.stock>row.minStock;
+      }},
+    ],
+    columns:[
+      {key:'id',label:'SKU'},{key:'name',label:'Name'},{key:'category',label:'Category'},
+      {key:'cost',label:'Cost',render:r=>fmt(r.cost)}, {key:'price',label:'Price',render:r=>fmt(r.price)},
+      {key:'stock',label:'Stock'}, {key:'minStock',label:'Min Stock'},
+      {key:'warehouse',label:'Warehouse'},
+      {key:'stockStatus',label:'Status',render:r=>stockBadge(r)},
+      {key:'value',label:'Value',render:r=>fmt(r.cost*r.stock)},
+    ],
+    fields:[
+      {name:'name',label:'Product Name',required:true},
+      {name:'category',label:'Category',type:'select',required:true,options:PRODUCT_CATEGORIES},
+      {name:'cost',label:'Cost ($)',type:'number',required:true,min:0,step:'0.01'},
+      {name:'price',label:'Price ($)',type:'number',required:true,min:0,step:'0.01'},
+      {name:'stock',label:'Stock Qty',type:'number',required:true,min:0},
+      {name:'minStock',label:'Minimum Stock',type:'number',required:true,min:0},
+      {name:'warehouse',label:'Warehouse',type:'select',required:true,options:warehouses},
+      {name:'supplierId',label:'Supplier',type:'select',required:true,options:suppliers.map(s=>({value:s.id,label:s.company}))},
+    ],
+    afterCreate:(rec)=>{ if(rec.stock<=rec.minStock) addNotification(rec.stock===0?'Out of Stock':'Low Stock', `${rec.name} ${rec.stock===0?'is out of stock':'is low on stock'}.`); },
+    afterUpdate:(rec)=>{ if(rec.stock<=rec.minStock) addNotification(rec.stock===0?'Out of Stock':'Low Stock', `${rec.name} ${rec.stock===0?'is out of stock':'is low on stock'}.`); },
+  }, container);
+}
+function renderWarehouses(container){
+  crudListPage({
+    key:'warehouses', title:'Warehouses', subtitle:'Manage storage locations.', singular:'Warehouse', displayField:'name',
+    searchable:['name','location'],
+    filters:[{key:'status',label:'Status',options:['Active','Inactive']}],
+    columns:[
+      {key:'id',label:'ID'},{key:'name',label:'Name'},{key:'location',label:'Location'},
+      {key:'products',label:'Products',render:r=>getAll('products').filter(p=>p.warehouse===r.name).length},
+      {key:'status',label:'Status',render:r=>`<span class="badge ${r.status==='Active'?'badge-green':'badge-red'}">${r.status}</span>`},
+    ],
+    fields:[
+      {name:'name',label:'Warehouse Name',required:true},
+      {name:'location',label:'Location',required:true},
+      {name:'status',label:'Status',type:'select',required:true,options:['Active','Inactive']},
+    ],
+  }, container);
+}
+function renderStockMovements(container){
+  crudListPage({
+    key:'stockMovements', title:'Stock Movements', subtitle:'Full audit trail of inventory in/out/transfer activity.', singular:'Movement',
+    canAdd:false, canEdit:false, canDelete:false,
+    searchable:['productId','ref','user'],
+    decorate:r=>Object.assign({},r,{productName:(findById('products',r.productId)||{}).name||r.productId}),
+    filters:[{key:'type',label:'Type',options:['IN','OUT','TRANSFER']}],
+    columns:[
+      {key:'id',label:'ID'},{key:'date',label:'Date',render:r=>fmtDate(r.date)},
+      {key:'productName',label:'Product'},
+      {key:'type',label:'Type',render:r=>`<span class="badge ${r.type==='IN'?'badge-green':r.type==='OUT'?'badge-red':'badge-blue'}">${r.type}</span>`},
+      {key:'qty',label:'Qty'},{key:'ref',label:'Reference'},{key:'user',label:'User'},
+    ],
+    fields:[],
+  }, container);
+}
+
+/* ============================================================
+   js/suppliers.js
+============================================================ */
+function renderSuppliers(container){
+  crudListPage({
+    key:'suppliers', title:'Suppliers', subtitle:'Manage vendor relationships.', singular:'Supplier', displayField:'company',
+    searchable:['company','contact','email'],
+    filters:[{key:'status',label:'Status',options:['Active','Inactive']}],
+    columns:[
+      {key:'id',label:'ID'},{key:'company',label:'Company'},{key:'contact',label:'Contact'},{key:'email',label:'Email'},{key:'phone',label:'Phone'},{key:'address',label:'Address'},
+      {key:'status',label:'Status',render:r=>`<span class="badge ${r.status==='Active'?'badge-green':'badge-red'}">${r.status}</span>`},
+    ],
+    fields:[
+      {name:'company',label:'Company Name',required:true},
+      {name:'contact',label:'Contact Person',required:true},
+      {name:'email',label:'Email',type:'email',required:true},
+      {name:'phone',label:'Phone',type:'tel',required:true},
+      {name:'address',label:'Address',required:true,full:true},
+      {name:'status',label:'Status',type:'select',required:true,options:['Active','Inactive']},
+    ],
+  }, container);
+}
+
+/* ============================================================
+   js/purchasing.js — Purchase Orders
+============================================================ */
+function renderPurchaseOrders(container){
+  function render(){
+    const suppliers = getAll('suppliers');
+    crudListPage({
+      key:'purchaseOrders', title:'Purchase Orders', subtitle:'Create and receive purchase orders from suppliers.', singular:'Purchase Order',
+      canAdd:false, canEdit:false,
+      searchable:['id'],
+      decorate:r=>Object.assign({},r,{supplierName:(findById('suppliers',r.supplierId)||{}).company||r.supplierId}),
+      filters:[{key:'status',label:'Status',options:['Pending','Received']}],
+      columns:[
+        {key:'id',label:'PO #'},{key:'supplierName',label:'Supplier'},{key:'date',label:'Date',render:r=>fmtDate(r.date)},
+        {key:'items',label:'Items',render:r=>r.items.length},
+        {key:'total',label:'Total',render:r=>fmt(r.total)},
+        {key:'status',label:'Status',render:r=>`<span class="badge ${r.status==='Received'?'badge-green':'badge-yellow'}">${r.status}</span>`},
+      ],
+      fields:[],
+      canDelete:true,
+      afterDelete:()=>{},
+      extraRowActions:[{key:'receive',label:'Receive Order',icon:'📥',show:r=>r.status==='Pending',handler:(id)=>receivePO(id)}],
+    }, container);
+    // inject custom add button
+    const addBtn = document.createElement('button');
+    addBtn.className='btn btn-primary'; addBtn.textContent='+ New Purchase Order';
+    const actionsBar = $('.page-actions', container);
+    if(actionsBar) actionsBar.appendChild(addBtn);
+    addBtn.addEventListener('click', openNewPOModal);
+  }
+
+  function receivePO(id){
+    confirmModal('Receive this purchase order? Product stock quantities will be increased.', ()=>{
+      const po = findById('purchaseOrders', id);
+      po.items.forEach(it=> adjustStock(it.productId, it.qty, 'IN', po.id));
+      const list = getAll('purchaseOrders').map(p=>p.id===id?Object.assign({},p,{status:'Received'}):p);
+      saveAll('purchaseOrders', list);
+      pushTransaction('Purchase', `Purchase Order ${po.id}`, po.total, 0);
+      addNotification('Purchase Received', `Purchase Order ${po.id} received — stock updated.`);
+      addAuditLog(`Received purchase order ${po.id}`,'Purchasing', po.id);
+      showToast('success', `Purchase Order ${po.id} received. Stock updated.`);
+      render();
+      refreshDashboardIfActive();
+    }, 'Receive Order');
+  }
+
+  function openNewPOModal(){
+    const suppliers = getAll('suppliers');
+    const products = getAll('products');
+    let rowIdx=0;
+    function lineRow(){
+      const i = rowIdx++;
+      return `<tr data-row="${i}">
+        <td><select class="po-prod">${products.map(p=>`<option value="${p.id}" data-cost="${p.cost}">${escapeHtml(p.name)}</option>`).join('')}</select></td>
+        <td><input type="number" class="po-qty" min="1" value="1"></td>
+        <td><input type="number" class="po-price" min="0" step="0.01" value="${products[0]?products[0].cost:0}"></td>
+        <td class="po-line-total">${fmt(products[0]?products[0].cost:0)}</td>
+        <td><button type="button" class="icon-btn danger po-remove">🗑</button></td>
+      </tr>`;
+    }
+    openModal('New Purchase Order', `
+      <div class="form-grid">
+        <div class="form-group"><label>Supplier *</label><select id="poSupplier">${suppliers.map(s=>`<option value="${s.id}">${escapeHtml(s.company)}</option>`).join('')}</select></div>
+        <div class="form-group"><label>Date</label><input type="date" id="poDate" value="${todayStr()}"></div>
+        <div class="form-group"><label>Tax %</label><input type="number" id="poTax" value="5" min="0"></div>
+        <div class="form-group"><label>Discount %</label><input type="number" id="poDiscount" value="0" min="0"></div>
+      </div>
+      <table class="line-items-table"><thead><tr><th>Product</th><th>Qty</th><th>Unit Cost</th><th>Line Total</th><th></th></tr></thead><tbody id="poLines">${lineRow()}</tbody></table>
+      <button type="button" class="btn btn-sm" id="poAddLine" style="margin-top:8px;">+ Add Line</button>
+      <div class="totals-box" id="poTotals"></div>
+    `, `<button class="btn" id="poCancel">Cancel</button><button class="btn btn-primary" id="poSave">Create Purchase Order</button>`, 'modal-lg');
+
+    function recalc(){
+      let subtotal=0;
+      $$('#poLines tr').forEach(tr=>{
+        const qty=parseFloat(tr.querySelector('.po-qty').value)||0;
+        const price=parseFloat(tr.querySelector('.po-price').value)||0;
+        const lt = qty*price;
+        tr.querySelector('.po-line-total').textContent=fmt(lt);
+        subtotal+=lt;
+      });
+      const taxPct=parseFloat($('#poTax').value)||0, discPct=parseFloat($('#poDiscount').value)||0;
+      const discount = subtotal*discPct/100, tax=(subtotal-discount)*taxPct/100, total=subtotal-discount+tax;
+      $('#poTotals').innerHTML = `<div><span>Subtotal</span><span>${fmt(subtotal)}</span></div><div><span>Discount</span><span>-${fmt(discount)}</span></div><div><span>Tax</span><span>${fmt(tax)}</span></div><div class="grand"><span>Grand Total</span><span>${fmt(total)}</span></div>`;
+    }
+    function bindLine(tr){
+      tr.querySelector('.po-prod').addEventListener('change', e=>{ const opt=e.target.selectedOptions[0]; tr.querySelector('.po-price').value = opt.dataset.cost; recalc(); });
+      tr.querySelector('.po-qty').addEventListener('input', recalc);
+      tr.querySelector('.po-price').addEventListener('input', recalc);
+      tr.querySelector('.po-remove').addEventListener('click', ()=>{ if($$('#poLines tr').length>1){ tr.remove(); recalc(); } });
+    }
+    $$('#poLines tr').forEach(bindLine);
+    $('#poAddLine').addEventListener('click', ()=>{ $('#poLines').insertAdjacentHTML('beforeend', lineRow()); bindLine($('#poLines').lastElementChild); recalc(); });
+    $('#poTax').addEventListener('input',recalc); $('#poDiscount').addEventListener('input',recalc);
+    recalc();
+    $('#poCancel').addEventListener('click', closeModal);
+    $('#poSave').addEventListener('click', ()=>{
+      const items = $$('#poLines tr').map(tr=>{
+        const prodId = tr.querySelector('.po-prod').value;
+        const prod = findById('products', prodId);
+        return {productId:prodId, name: prod.name, qty: parseFloat(tr.querySelector('.po-qty').value)||0, price: parseFloat(tr.querySelector('.po-price').value)||0};
+      }).filter(it=>it.qty>0);
+      if(!items.length){ showToast('error','Add at least one valid line item.'); return; }
+      const subtotal = items.reduce((s,it)=>s+it.qty*it.price,0);
+      const discPct=parseFloat($('#poDiscount').value)||0, taxPct=parseFloat($('#poTax').value)||0;
+      const discount = Math.round(subtotal*discPct/100*100)/100, tax=Math.round((subtotal-discount)*taxPct/100*100)/100, total=Math.round((subtotal-discount+tax)*100)/100;
+      const po = {id: nextId('purchaseOrders'), supplierId:$('#poSupplier').value, date:$('#poDate').value||todayStr(), items, subtotal:Math.round(subtotal*100)/100, discount, tax, total, status:'Pending'};
+      const list = getAll('purchaseOrders'); list.push(po); saveAll('purchaseOrders', list);
+      addAuditLog(`Created purchase order ${po.id}`,'Purchasing', po.id);
+      showToast('success', `Purchase Order ${po.id} created.`);
+      closeModal(); render();
+    });
+  }
+  render();
+}
+
+/* ============================================================
+   js/customers.js
+============================================================ */
+function renderCustomers(container){
+  crudListPage({
+    key:'customers', title:'Customers', subtitle:'Manage customer accounts and view purchase history.', singular:'Customer', displayField:'name',
+    searchable:['name','email','phone'],
+    filters:[{key:'status',label:'Status',options:['Active','Inactive']}],
+    columns:[
+      {key:'id',label:'ID'},{key:'name',label:'Name'},{key:'email',label:'Email'},{key:'phone',label:'Phone'},
+      {key:'orders',label:'Orders',render:r=>getAll('salesOrders').filter(o=>o.customerId===r.id).length},
+      {key:'totalSpent',label:'Total Spent',render:r=>fmt(getAll('salesOrders').filter(o=>o.customerId===r.id&&o.status==='Completed').reduce((s,o)=>s+o.total,0))},
+      {key:'lastOrder',label:'Last Order',render:r=>{const os=getAll('salesOrders').filter(o=>o.customerId===r.id).sort((a,b)=>new Date(b.date)-new Date(a.date)); return os.length?fmtDate(os[0].date):'—';}},
+      {key:'status',label:'Status',render:r=>`<span class="badge ${r.status==='Active'?'badge-green':'badge-red'}">${r.status}</span>`},
+    ],
+    fields:[
+      {name:'name',label:'Customer Name',required:true},
+      {name:'email',label:'Email',type:'email',required:true},
+      {name:'phone',label:'Phone',type:'tel',required:true},
+      {name:'address',label:'Address',required:true,full:true},
+      {name:'status',label:'Status',type:'select',required:true,options:['Active','Inactive']},
+    ],
+  }, container);
+}
+
+/* ============================================================
+   js/sales.js — Sales Orders
+============================================================ */
+function renderSalesOrders(container){
+  function render(){
+    crudListPage({
+      key:'salesOrders', title:'Sales Orders', subtitle:'Create sales orders and manage fulfillment.', singular:'Sales Order',
+      canAdd:false, canEdit:false,
+      searchable:['id'],
+      decorate:r=>Object.assign({},r,{customerName:(findById('customers',r.customerId)||{}).name||r.customerId}),
+      filters:[
+        {key:'status',label:'Status',options:['Completed','Pending','Cancelled']},
+        {key:'customerId',label:'Customer',options:getAll('customers').map(c=>({value:c.id,label:c.name}))},
+      ],
+      columns:[
+        {key:'id',label:'Order #'},{key:'customerName',label:'Customer'},{key:'date',label:'Date',render:r=>fmtDate(r.date)},
+        {key:'items',label:'Items',render:r=>r.items.length}, {key:'total',label:'Total',render:r=>fmt(r.total)},
+        {key:'status',label:'Status',render:r=>`<span class="badge ${r.status==='Completed'?'badge-green':r.status==='Cancelled'?'badge-red':'badge-yellow'}">${r.status}</span>`},
+      ],
+      fields:[],
+      extraRowActions:[{key:'invoice',label:'Create Invoice',icon:'📄',show:r=>r.status==='Completed'&&!getAll('invoices').find(i=>i.salesOrderId===r.id),handler:(id)=>createInvoiceFromOrder(id, render)}],
+    }, container);
+    const addBtn = document.createElement('button');
+    addBtn.className='btn btn-primary'; addBtn.textContent='+ New Sales Order';
+    $('.page-actions', container).appendChild(addBtn);
+    addBtn.addEventListener('click', openNewSOModal);
+  }
+
+  function openNewSOModal(){
+    const customers = getAll('customers');
+    const products = getAll('products').filter(p=>p.stock>0);
+    if(!products.length){ showToast('error','No products with available stock.'); return; }
+    let rowIdx=0;
+    function lineRow(){
+      const i=rowIdx++;
+      return `<tr data-row="${i}">
+        <td><select class="so-prod">${products.map(p=>`<option value="${p.id}" data-price="${p.price}" data-stock="${p.stock}">${escapeHtml(p.name)} (Stock: ${p.stock})</option>`).join('')}</select></td>
+        <td><input type="number" class="so-qty" min="1" value="1"></td>
+        <td><input type="number" class="so-price" min="0" step="0.01" value="${products[0].price}"></td>
+        <td class="so-line-total">${fmt(products[0].price)}</td>
+        <td><button type="button" class="icon-btn danger so-remove">🗑</button></td>
+      </tr>`;
+    }
+    openModal('New Sales Order', `
+      <div class="form-grid">
+        <div class="form-group"><label>Customer *</label><select id="soCustomer">${customers.map(c=>`<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('')}</select></div>
+        <div class="form-group"><label>Date</label><input type="date" id="soDate" value="${todayStr()}"></div>
+        <div class="form-group"><label>Tax %</label><input type="number" id="soTax" value="5" min="0"></div>
+        <div class="form-group"><label>Discount %</label><input type="number" id="soDiscount" value="0" min="0"></div>
+      </div>
+      <table class="line-items-table"><thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Line Total</th><th></th></tr></thead><tbody id="soLines">${lineRow()}</tbody></table>
+      <button type="button" class="btn btn-sm" id="soAddLine" style="margin-top:8px;">+ Add Line</button>
+      <div class="totals-box" id="soTotals"></div>
+    `, `<button class="btn" id="soCancel">Cancel</button><button class="btn btn-primary" id="soSave">Create &amp; Confirm Order</button>`, 'modal-lg');
+
+    function recalc(){
+      let subtotal=0;
+      $$('#soLines tr').forEach(tr=>{
+        const qty=parseFloat(tr.querySelector('.so-qty').value)||0, price=parseFloat(tr.querySelector('.so-price').value)||0;
+        const lt=qty*price; tr.querySelector('.so-line-total').textContent=fmt(lt); subtotal+=lt;
+      });
+      const taxPct=parseFloat($('#soTax').value)||0, discPct=parseFloat($('#soDiscount').value)||0;
+      const discount=subtotal*discPct/100, tax=(subtotal-discount)*taxPct/100, total=subtotal-discount+tax;
+      $('#soTotals').innerHTML = `<div><span>Subtotal</span><span>${fmt(subtotal)}</span></div><div><span>Discount</span><span>-${fmt(discount)}</span></div><div><span>Tax</span><span>${fmt(tax)}</span></div><div class="grand"><span>Grand Total</span><span>${fmt(total)}</span></div>`;
+    }
+    function bindLine(tr){
+      tr.querySelector('.so-prod').addEventListener('change', e=>{ const opt=e.target.selectedOptions[0]; tr.querySelector('.so-price').value=opt.dataset.price; recalc(); });
+      tr.querySelector('.so-qty').addEventListener('input', recalc);
+      tr.querySelector('.so-price').addEventListener('input', recalc);
+      tr.querySelector('.so-remove').addEventListener('click', ()=>{ if($$('#soLines tr').length>1){ tr.remove(); recalc(); } });
+    }
+    $$('#soLines tr').forEach(bindLine);
+    $('#soAddLine').addEventListener('click', ()=>{ $('#soLines').insertAdjacentHTML('beforeend', lineRow()); bindLine($('#soLines').lastElementChild); recalc(); });
+    $('#soTax').addEventListener('input',recalc); $('#soDiscount').addEventListener('input',recalc);
+    recalc();
+    $('#soCancel').addEventListener('click', closeModal);
+    $('#soSave').addEventListener('click', ()=>{
+      const items = $$('#soLines tr').map(tr=>{
+        const prodId=tr.querySelector('.so-prod').value; const prod=findById('products',prodId);
+        return {productId:prodId, name:prod.name, qty: parseFloat(tr.querySelector('.so-qty').value)||0, price: parseFloat(tr.querySelector('.so-price').value)||0, availableStock: prod.stock};
+      }).filter(it=>it.qty>0);
+      if(!items.length){ showToast('error','Add at least one valid line item.'); return; }
+      for(const it of items){ if(it.qty>it.availableStock){ showToast('error',`Insufficient stock for ${it.name}. Available: ${it.availableStock}`); return; } }
+      const subtotal = items.reduce((s,it)=>s+it.qty*it.price,0);
+      const discPct=parseFloat($('#soDiscount').value)||0, taxPct=parseFloat($('#soTax').value)||0;
+      const discount=Math.round(subtotal*discPct/100*100)/100, tax=Math.round((subtotal-discount)*taxPct/100*100)/100, total=Math.round((subtotal-discount+tax)*100)/100;
+      const so = {id: nextId('salesOrders'), customerId:$('#soCustomer').value, date:$('#soDate').value||todayStr(), items:items.map(({productId,name,qty,price})=>({productId,name,qty,price})), subtotal:Math.round(subtotal*100)/100, discount, tax, total, status:'Completed'};
+      items.forEach(it=>adjustStock(it.productId, it.qty, 'OUT', so.id));
+      const list=getAll('salesOrders'); list.push(so); saveAll('salesOrders', list);
+      pushTransaction('Revenue', `Sales Order ${so.id}`, 0, so.total);
+      const cust = findById('customers', so.customerId);
+      addNotification('New Order', `Sales order ${so.id} created for ${cust?cust.name:so.customerId}.`);
+      addAuditLog(`Created sales order ${so.id}`,'Sales', so.id);
+      showToast('success', `Sales Order ${so.id} created and inventory updated.`);
+      closeModal(); render();
+      refreshDashboardIfActive();
+    });
+  }
+  render();
+}
+function createInvoiceFromOrder(orderId, onDone){
+  const so = findById('salesOrders', orderId);
+  if(!so) return;
+  const inv = {id: nextId('invoices'), salesOrderId: so.id, customerId: so.customerId, items: so.items,
+    subtotal: so.subtotal, tax: so.tax, discount: so.discount, total: so.total, date: todayStr(),
+    dueDate: new Date(Date.now()+30*86400000).toISOString().slice(0,10), status:'Pending'};
+  const list = getAll('invoices'); list.push(inv); saveAll('invoices', list);
+  addNotification('Invoice Created', `Invoice ${inv.id} created for order ${so.id}.`);
+  addAuditLog(`Created invoice ${inv.id} from order ${so.id}`,'Sales', inv.id);
+  showToast('success', `Invoice ${inv.id} created.`);
+  onDone();
+}
+
+/* ============================================================
+   js/sales.js — Invoices
+============================================================ */
+function renderInvoices(container){
+  function checkOverdue(){
+    const today=todayStr(); let changed=false;
+    const list = getAll('invoices').map(inv=>{
+      if(inv.status==='Pending' && inv.dueDate && inv.dueDate<today){ changed=true; addNotification('Invoice Overdue', `Invoice ${inv.id} is now overdue.`); return Object.assign({},inv,{status:'Overdue'}); }
+      return inv;
+    });
+    if(changed) saveAll('invoices', list);
+  }
+  checkOverdue();
+  function render(){
+    crudListPage({
+      key:'invoices', title:'Invoices', subtitle:'Track billing status and print invoices.', singular:'Invoice',
+      canAdd:false, canEdit:false, canDelete:false,
+      searchable:['id'],
+      decorate:r=>Object.assign({},r,{customerName:(findById('customers',r.customerId)||{}).name||r.customerId}),
+      filters:[{key:'status',label:'Status',options:['Paid','Pending','Overdue','Cancelled']}],
+      columns:[
+        {key:'id',label:'Invoice #'},{key:'customerName',label:'Customer'},{key:'date',label:'Date',render:r=>fmtDate(r.date)},
+        {key:'total',label:'Total',render:r=>fmt(r.total)},
+        {key:'status',label:'Status',render:r=>`<span class="badge ${r.status==='Paid'?'badge-green':r.status==='Overdue'?'badge-red':r.status==='Cancelled'?'badge-gray':'badge-yellow'}">${r.status}</span>`},
+      ],
+      fields:[],
+      onView:(id)=>viewInvoice(id),
+      extraRowActions:[
+        {key:'print',label:'Print',icon:'🖨',handler:(id)=>printInvoice(id)},
+        {key:'paid',label:'Mark Paid',icon:'✔',show:r=>r.status!=='Paid'&&r.status!=='Cancelled',handler:(id)=>setInvoiceStatus(id,'Paid',render)},
+        {key:'cancel',label:'Cancel',icon:'✕',show:r=>r.status!=='Paid'&&r.status!=='Cancelled',handler:(id)=>setInvoiceStatus(id,'Cancelled',render)},
+      ],
+    }, container);
+  }
+  function setInvoiceStatus(id, status, onDone){
+    const list = getAll('invoices').map(i=>i.id===id?Object.assign({},i,{status}):i);
+    saveAll('invoices', list);
+    addAuditLog(`Set invoice ${id} status to ${status}`,'Sales', id);
+    showToast('success', `Invoice ${id} marked as ${status}.`);
+    onDone();
+  }
+  function invoiceHtml(inv){
+    const cust = findById('customers', inv.customerId)||{};
+    return `<div style="font-family:Inter,Arial,sans-serif;">
+      <h1 style="margin-bottom:0;">COREX ERP</h1><p style="color:#64748B;">Invoice ${inv.id}</p>
+      <hr>
+      <p><b>Bill To:</b> ${escapeHtml(cust.name||'—')}<br>${escapeHtml(cust.email||'')}<br>${escapeHtml(cust.address||'')}</p>
+      <p><b>Date:</b> ${fmtDate(inv.date)} &nbsp; <b>Due:</b> ${fmtDate(inv.dueDate)} &nbsp; <b>Status:</b> ${inv.status}</p>
+      <table style="width:100%;border-collapse:collapse;margin-top:14px;">
+        <thead><tr style="background:#F1F5F9;"><th style="text-align:left;padding:8px;">Item</th><th style="padding:8px;">Qty</th><th style="padding:8px;">Price</th><th style="padding:8px;">Total</th></tr></thead>
+        <tbody>${inv.items.map(it=>`<tr><td style="padding:8px;border-bottom:1px solid #E2E8F0;">${escapeHtml(it.name)}</td><td style="padding:8px;border-bottom:1px solid #E2E8F0;text-align:center;">${it.qty}</td><td style="padding:8px;border-bottom:1px solid #E2E8F0;text-align:right;">${fmt(it.price)}</td><td style="padding:8px;border-bottom:1px solid #E2E8F0;text-align:right;">${fmt(it.qty*it.price)}</td></tr>`).join('')}</tbody>
+      </table>
+      <div style="width:260px;margin-left:auto;margin-top:14px;">
+        <div style="display:flex;justify-content:space-between;"><span>Subtotal</span><span>${fmt(inv.subtotal)}</span></div>
+        <div style="display:flex;justify-content:space-between;"><span>Discount</span><span>-${fmt(inv.discount)}</span></div>
+        <div style="display:flex;justify-content:space-between;"><span>Tax</span><span>${fmt(inv.tax)}</span></div>
+        <div style="display:flex;justify-content:space-between;font-weight:800;border-top:1px solid #333;padding-top:6px;"><span>Total</span><span>${fmt(inv.total)}</span></div>
+      </div>
+    </div>`;
+  }
+  function viewInvoice(id){
+    const inv = findById('invoices', id);
+    openModal(`Invoice ${inv.id}`, invoiceHtml(inv), `<button class="btn" id="ivClose">Close</button><button class="btn btn-primary" id="ivPrint">🖨 Print Invoice</button>`, 'modal-lg');
+    $('#ivClose').addEventListener('click', closeModal);
+    $('#ivPrint').addEventListener('click', ()=>printHTML(invoiceHtml(inv)));
+  }
+  function printInvoice(id){ printHTML(invoiceHtml(findById('invoices', id))); }
+  render();
+}
+
+/* ============================================================
+   js/accounting.js — Expenses + Ledger
+============================================================ */
+function renderExpenses(container){
+  crudListPage({
+    key:'expenses', title:'Expenses', subtitle:'Track operating expenses across departments.', singular:'Expense', displayField:'name',
+    searchable:['name','category'],
+    filters:[{key:'category',label:'Category',options:EXPENSE_CATEGORIES},{key:'department',label:'Department',options:DEPARTMENTS}],
+    columns:[
+      {key:'id',label:'ID'},{key:'name',label:'Name'},{key:'category',label:'Category'},
+      {key:'amount',label:'Amount',render:r=>fmt(r.amount)}, {key:'date',label:'Date',render:r=>fmtDate(r.date)},
+      {key:'department',label:'Department'}, {key:'paymentMethod',label:'Payment'},
+    ],
+    fields:[
+      {name:'name',label:'Expense Name',required:true},
+      {name:'category',label:'Category',type:'select',required:true,options:EXPENSE_CATEGORIES},
+      {name:'amount',label:'Amount ($)',type:'number',required:true,min:0.01,step:'0.01'},
+      {name:'date',label:'Date',type:'date',required:true,default:todayStr()},
+      {name:'department',label:'Department',type:'select',required:true,options:DEPARTMENTS},
+      {name:'paymentMethod',label:'Payment Method',type:'select',required:true,options:PAYMENT_METHODS},
+      {name:'notes',label:'Notes',type:'textarea',full:true},
+    ],
+    afterCreate:(rec)=>{ pushTransaction('Expense', `${rec.name} (${rec.category})`, rec.amount, 0, rec.date); },
+    afterUpdate:()=>{},
+  }, container);
+}
+function renderAccounting(container){
+  const tx = getAll('transactions').slice().sort((a,b)=> new Date(a.date)-new Date(b.date) || a.id.localeCompare(b.id));
+  let balance=0;
+  const rows = tx.map(t=>{ balance += t.credit - t.debit; return Object.assign({},t,{balance}); }).reverse();
+  container.innerHTML = `
+    <div class="page-header"><div><h1>Accounting</h1><p class="page-sub">Automatically generated ledger of all revenue, expense and purchase transactions.</p></div>
+      <div class="page-actions"><button class="btn btn-outline" id="btnExportTx">⬇ Export CSV</button><button class="btn btn-outline" id="btnPrintTx">🖨 Print</button></div>
+    </div>
+    <div class="summary-grid">
+      <div class="summary-box"><div class="v">${fmt(tx.reduce((s,t)=>s+t.credit,0))}</div><div class="l">Total Credits (Revenue)</div></div>
+      <div class="summary-box"><div class="v">${fmt(tx.reduce((s,t)=>s+t.debit,0))}</div><div class="l">Total Debits (Expenses+Purchases)</div></div>
+      <div class="summary-box"><div class="v">${fmt(balance)}</div><div class="l">Current Balance</div></div>
+      <div class="summary-box"><div class="v">${tx.length}</div><div class="l">Total Transactions</div></div>
+    </div>
+    <div class="card">
+      <div class="toolbar">
+        <input class="input search-input" id="txSearch" placeholder="Search description...">
+        <select class="input filter-select" id="txType"><option value="">Type: All</option><option>Revenue</option><option>Expense</option><option>Purchase</option></select>
+      </div>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>Transaction ID</th><th>Date</th><th>Type</th><th>Description</th><th>Debit</th><th>Credit</th><th>Balance</th></tr></thead><tbody id="txBody"></tbody></table></div>
+    </div>`;
+  function renderRows(){
+    const s = $('#txSearch',container).value.toLowerCase(); const type = $('#txType',container).value;
+    const filtered = rows.filter(r=> (!s||r.description.toLowerCase().includes(s)) && (!type||r.type===type));
+    $('#txBody',container).innerHTML = filtered.length? filtered.map(r=>`<tr><td>${r.id}</td><td>${fmtDate(r.date)}</td><td><span class="badge ${r.type==='Revenue'?'badge-green':r.type==='Expense'?'badge-red':'badge-blue'}">${r.type}</span></td><td>${escapeHtml(r.description)}</td><td>${r.debit?fmt(r.debit):'-'}</td><td>${r.credit?fmt(r.credit):'-'}</td><td><b>${fmt(r.balance)}</b></td></tr>`).join('') : '<tr><td colspan="7" class="empty-cell">No transactions found</td></tr>';
+  }
+  renderRows();
+  $('#txSearch',container).addEventListener('input',renderRows);
+  $('#txType',container).addEventListener('change',renderRows);
+  $('#btnExportTx',container).addEventListener('click', ()=>exportCSV('transactions.csv', rows));
+  $('#btnPrintTx',container).addEventListener('click', ()=>printHTML(`<h2>COREX ERP — Accounting Ledger</h2>${$('.card',container).innerHTML}`));
+}
+
+/* ============================================================
+   js/reports.js
+============================================================ */
+const REPORT_TABS = [
+  {key:'sales',label:'Sales Report'}, {key:'purchase',label:'Purchase Report'}, {key:'inventory',label:'Inventory Report'},
+  {key:'employee',label:'Employee Report'}, {key:'attendance',label:'Attendance Report'}, {key:'payroll',label:'Payroll Report'},
+  {key:'expense',label:'Expense Report'}, {key:'pnl',label:'Profit & Loss'},
+];
+function renderReports(container){
+  let active = 'sales';
+  function body(){
+    container.innerHTML = `
+      <div class="page-header"><div><h1>Reports</h1><p class="page-sub">Live business reports generated from current data.</p></div></div>
+      <div class="tabs">${REPORT_TABS.map(t=>`<button class="tab-btn ${active===t.key?'active':''}" data-tab="${t.key}">${t.label}</button>`).join('')}</div>
+      <div id="reportBody"></div>`;
+    $$('.tab-btn',container).forEach(b=>b.addEventListener('click', ()=>{ active=b.dataset.tab; body(); }));
+    renderReportBody();
+  }
+  function reportWrapper(title, summaryHtml, tableHtml, csvData, csvName){
+    return `<div class="card">
+      <div class="page-header" style="margin-bottom:12px;"><h3>${title}</h3>
+        <div class="page-actions"><button class="btn btn-outline btn-sm" id="repExport">⬇ Export CSV</button><button class="btn btn-outline btn-sm" id="repPrint">🖨 Print</button></div>
+      </div>
+      ${summaryHtml||''}${tableHtml}</div>`;
+  }
+  function renderReportBody(){
+    const el = $('#reportBody', container);
+    let csvData=[], csvName='report.csv', html='';
+    if(active==='sales'){
+      const sales = getAll('salesOrders');
+      const completed = sales.filter(s=>s.status==='Completed');
+      const totalRev = completed.reduce((s,o)=>s+o.total,0);
+      const summary = `<div class="summary-grid"><div class="summary-box"><div class="v">${sales.length}</div><div class="l">Total Orders</div></div><div class="summary-box"><div class="v">${fmt(totalRev)}</div><div class="l">Completed Revenue</div></div><div class="summary-box"><div class="v">${fmt(completed.length?totalRev/completed.length:0)}</div><div class="l">Avg Order Value</div></div><div class="summary-box"><div class="v">${sales.filter(s=>s.status==='Cancelled').length}</div><div class="l">Cancelled Orders</div></div></div>`;
+      const table = `<div class="table-wrap"><table class="data-table" id="repTable"><thead><tr><th>Order #</th><th>Customer</th><th>Date</th><th>Total</th><th>Status</th></tr></thead><tbody>${sales.map(s=>`<tr><td>${s.id}</td><td>${escapeHtml((findById('customers',s.customerId)||{}).name||'-')}</td><td>${fmtDate(s.date)}</td><td>${fmt(s.total)}</td><td>${s.status}</td></tr>`).join('')}</tbody></table></div>`;
+      html = reportWrapper('Sales Report', summary, table); csvData = sales; csvName='sales_report.csv';
+    } else if(active==='purchase'){
+      const pos = getAll('purchaseOrders');
+      const received = pos.filter(p=>p.status==='Received');
+      const summary = `<div class="summary-grid"><div class="summary-box"><div class="v">${pos.length}</div><div class="l">Total Orders</div></div><div class="summary-box"><div class="v">${fmt(received.reduce((s,p)=>s+p.total,0))}</div><div class="l">Received Value</div></div><div class="summary-box"><div class="v">${pos.filter(p=>p.status==='Pending').length}</div><div class="l">Pending Orders</div></div><div class="summary-box"><div class="v">${received.length}</div><div class="l">Received Orders</div></div></div>`;
+      const table = `<div class="table-wrap"><table class="data-table"><thead><tr><th>PO #</th><th>Supplier</th><th>Date</th><th>Total</th><th>Status</th></tr></thead><tbody>${pos.map(p=>`<tr><td>${p.id}</td><td>${escapeHtml((findById('suppliers',p.supplierId)||{}).company||'-')}</td><td>${fmtDate(p.date)}</td><td>${fmt(p.total)}</td><td>${p.status}</td></tr>`).join('')}</tbody></table></div>`;
+      html = reportWrapper('Purchase Report', summary, table); csvData = pos; csvName='purchase_report.csv';
+    } else if(active==='inventory'){
+      const products = getAll('products');
+      const value = products.reduce((s,p)=>s+p.cost*p.stock,0);
+      const summary = `<div class="summary-grid"><div class="summary-box"><div class="v">${products.length}</div><div class="l">Total Products</div></div><div class="summary-box"><div class="v">${fmt(value)}</div><div class="l">Inventory Value</div></div><div class="summary-box"><div class="v">${products.filter(p=>p.stock>0&&p.stock<=p.minStock).length}</div><div class="l">Low Stock</div></div><div class="summary-box"><div class="v">${products.filter(p=>p.stock===0).length}</div><div class="l">Out of Stock</div></div></div>`;
+      const table = `<div class="table-wrap"><table class="data-table"><thead><tr><th>SKU</th><th>Name</th><th>Category</th><th>Stock</th><th>Value</th><th>Status</th></tr></thead><tbody>${products.map(p=>`<tr><td>${p.id}</td><td>${escapeHtml(p.name)}</td><td>${p.category}</td><td>${p.stock}</td><td>${fmt(p.cost*p.stock)}</td><td>${stockBadge(p)}</td></tr>`).join('')}</tbody></table></div>`;
+      html = reportWrapper('Inventory Report', summary, table); csvData = products; csvName='inventory_report.csv';
+    } else if(active==='employee'){
+      const emps = getAll('employees');
+      const byDept = {}; emps.forEach(e=>byDept[e.department]=(byDept[e.department]||0)+1);
+      const summary = `<div class="summary-grid"><div class="summary-box"><div class="v">${emps.length}</div><div class="l">Total Employees</div></div><div class="summary-box"><div class="v">${emps.filter(e=>e.status==='Active').length}</div><div class="l">Active</div></div><div class="summary-box"><div class="v">${emps.filter(e=>e.status==='On Leave').length}</div><div class="l">On Leave</div></div><div class="summary-box"><div class="v">${fmt(emps.reduce((s,e)=>s+e.salary,0))}</div><div class="l">Total Payroll Base</div></div></div>`;
+      const bars = Object.keys(byDept).map(d=>`<div class="bar-row"><span style="width:90px;">${d}</span><div class="bar-track"><div class="bar-fill" style="width:${byDept[d]/emps.length*100}%"></div></div><span style="width:24px;">${byDept[d]}</span></div>`).join('');
+      html = reportWrapper('Employee Report', summary+`<div style="margin-top:10px;">${bars}</div>`, ''); csvData=emps; csvName='employee_report.csv';
+    } else if(active==='attendance'){
+      const att = getAll('attendance');
+      const present = att.filter(a=>a.status==='Present').length, late = att.filter(a=>a.status==='Late').length;
+      const avgHrs = att.length? (att.reduce((s,a)=>s+a.hours,0)/att.length).toFixed(2) : 0;
+      const summary = `<div class="summary-grid"><div class="summary-box"><div class="v">${att.length}</div><div class="l">Total Records</div></div><div class="summary-box"><div class="v">${present}</div><div class="l">Present</div></div><div class="summary-box"><div class="v">${late}</div><div class="l">Late</div></div><div class="summary-box"><div class="v">${avgHrs}</div><div class="l">Avg Hours/Day</div></div></div>`;
+      html = reportWrapper('Attendance Report', summary, ''); csvData=att; csvName='attendance_report.csv';
+    } else if(active==='payroll'){
+      const pr = getAll('payroll');
+      const summary = `<div class="summary-grid"><div class="summary-box"><div class="v">${pr.length}</div><div class="l">Records</div></div><div class="summary-box"><div class="v">${fmt(pr.reduce((s,p)=>s+p.gross,0))}</div><div class="l">Total Gross</div></div><div class="summary-box"><div class="v">${fmt(pr.reduce((s,p)=>s+p.net,0))}</div><div class="l">Total Net</div></div><div class="summary-box"><div class="v">${fmt(pr.reduce((s,p)=>s+p.deductions,0))}</div><div class="l">Total Deductions</div></div></div>`;
+      html = reportWrapper('Payroll Report', summary, ''); csvData=pr; csvName='payroll_report.csv';
+    } else if(active==='expense'){
+      const exp = getAll('expenses');
+      const byCat = {}; exp.forEach(e=>byCat[e.category]=(byCat[e.category]||0)+e.amount);
+      const total = exp.reduce((s,e)=>s+e.amount,0);
+      const summary = `<div class="summary-grid"><div class="summary-box"><div class="v">${fmt(total)}</div><div class="l">Total Expenses</div></div><div class="summary-box"><div class="v">${exp.length}</div><div class="l">Records</div></div></div>`;
+      const bars = Object.keys(byCat).map(c=>`<div class="bar-row"><span style="width:90px;">${c}</span><div class="bar-track"><div class="bar-fill" style="width:${total?byCat[c]/total*100:0}%;background:var(--warning)"></div></div><span style="width:70px;text-align:right;">${fmt(byCat[c])}</span></div>`).join('');
+      html = reportWrapper('Expense Report', summary+bars, ''); csvData=exp; csvName='expense_report.csv';
+    } else if(active==='pnl'){
+      const revenue = getAll('salesOrders').filter(s=>s.status==='Completed').reduce((s,o)=>s+o.total,0);
+      const cogs = getAll('salesOrders').filter(s=>s.status==='Completed').reduce((s,o)=>s+o.items.reduce((ss,it)=>{const p=findById('products',it.productId);return ss+(p?p.cost*it.qty:0);},0),0);
+      const expenses = getAll('expenses').reduce((s,e)=>s+e.amount,0);
+      const purchases = getAll('purchaseOrders').filter(p=>p.status==='Received').reduce((s,p)=>s+p.total,0);
+      const netProfit = revenue - expenses;
+      const table = `<table class="data-table" style="max-width:520px;"><tbody>
+        <tr><td>Total Revenue</td><td style="text-align:right;">${fmt(revenue)}</td></tr>
+        <tr><td>Cost of Goods Sold (est.)</td><td style="text-align:right;">-${fmt(cogs)}</td></tr>
+        <tr><td>Operating Expenses</td><td style="text-align:right;">-${fmt(expenses)}</td></tr>
+        <tr><td>Purchases (received)</td><td style="text-align:right;">-${fmt(purchases)}</td></tr>
+        <tr style="font-weight:800;"><td>Net Profit</td><td style="text-align:right;color:${netProfit>=0?'var(--success)':'var(--danger)'}">${fmt(netProfit)}</td></tr>
+      </tbody></table>`;
+      html = reportWrapper('Profit &amp; Loss Report', '', table); csvData=[{Revenue:revenue,COGS:cogs,Expenses:expenses,Purchases:purchases,NetProfit:netProfit}]; csvName='profit_loss_report.csv';
+    }
+    el.innerHTML = html;
+    $('#repExport',el).addEventListener('click', ()=>exportCSV(csvName, csvData));
+    $('#repPrint',el).addEventListener('click', ()=>printHTML(`<h2>COREX ERP — ${REPORT_TABS.find(t=>t.key===active).label}</h2>${el.innerHTML}`));
+  }
+  body();
+}
+
+/* ============================================================
+   js/notifications.js (page) + js/audit.js (page)
+============================================================ */
+function renderNotifications(container){
+  function render(){
+    const list = getAll('notifications').sort((a,b)=>new Date(b.time)-new Date(a.time));
+    container.innerHTML = `
+      <div class="page-header"><div><h1>Notifications</h1><p class="page-sub">All system events and alerts.</p></div>
+        <div class="page-actions"><button class="btn btn-outline" id="markAllPage">Mark All As Read</button></div></div>
+      <div class="card">
+        <div class="toolbar"><select class="input filter-select" id="notifFilter"><option value="">All</option><option value="unread">Unread</option><option value="read">Read</option></select></div>
+        <div id="notifPageList"></div>
+      </div>`;
+    function renderList(){
+      const f = $('#notifFilter',container).value;
+      const filtered = list.filter(n=> f==='unread'?!n.read : f==='read'?n.read : true);
+      $('#notifPageList',container).innerHTML = filtered.length? filtered.map(n=>`<div class="notif-item ${n.read?'':'unread'}" data-id="${n.id}" style="cursor:pointer;"><b>${escapeHtml(n.title)}</b>${escapeHtml(n.desc)}<div><span>${timeAgo(n.time)}</span></div></div>`).join('') : '<div class="notif-item">No notifications</div>';
+      $$('.notif-item[data-id]',container).forEach(el=>el.addEventListener('click', ()=>{
+        saveAll('notifications', getAll('notifications').map(n=>n.id===el.dataset.id?Object.assign({},n,{read:true}):n));
+        refreshNotifBadge(); render();
+      }));
+    }
+    renderList();
+    $('#notifFilter',container).addEventListener('change', renderList);
+    $('#markAllPage',container).addEventListener('click', ()=>{
+      saveAll('notifications', getAll('notifications').map(n=>Object.assign({},n,{read:true})));
+      refreshNotifBadge(); showToast('success','All notifications marked as read.'); render();
+    });
+  }
+  render();
+}
+function renderAuditLogs(container){
+  crudListPage({
+    key:'auditLogs', title:'Audit Logs', subtitle:'Full trace of important system operations.', singular:'Log',
+    canAdd:false, canEdit:false, canDelete:false,
+    searchable:['action','user','module'],
+    filters:[{key:'module',label:'Module',options:[...new Set(getAll('auditLogs').map(a=>a.module))]},{key:'status',label:'Status',options:['Success','Failed']}],
+    columns:[
+      {key:'id',label:'ID'},{key:'date',label:'Date',render:r=>fmtDateTime(r.date)},{key:'user',label:'User'},
+      {key:'action',label:'Action'},{key:'module',label:'Module'},{key:'record',label:'Record'},
+      {key:'status',label:'Status',render:r=>`<span class="badge ${r.status==='Success'?'badge-green':'badge-red'}">${r.status}</span>`},
+    ],
+    fields:[],
+  }, container);
+}
+
+/* ============================================================
+   js/app.js — Settings
+============================================================ */
+function renderSettings(container){
+  const s = getSettings();
+  container.innerHTML = `
+    <div class="page-header"><div><h1>Settings</h1><p class="page-sub">Preferences, profile and data management.</p></div></div>
+    <div class="dash-grid">
+      <div class="card">
+        <h3>Profile</h3>
+        <p style="margin-top:10px;"><b>Name:</b> ${escapeHtml(APP.user.name)}</p>
+        <p><b>Email:</b> ${escapeHtml(APP.user.email)}</p>
+        <p><b>Role:</b> ${ROLE_LABELS[APP.user.role]}</p>
+      </div>
+      <div class="card">
+        <h3>Preferences</h3>
+        <p style="margin:10px 0 6px;">Theme</p>
+        <button class="btn" id="setThemeBtn">${document.documentElement.getAttribute('data-theme')==='dark'?'Switch to Light Mode ☀️':'Switch to Dark Mode 🌙'}</button>
+        <p style="margin:14px 0 6px;">Language / اللغة</p>
+        <button class="btn" id="setLangEn">English</button> <button class="btn" id="setLangAr">العربية</button>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px;">
+      <h3>Data Management</h3>
+      <p style="color:var(--text-muted);font-size:13px;margin:10px 0;">Reset the entire demo database back to its original seeded state. This will remove all changes you've made.</p>
+      <button class="btn btn-danger" id="resetDataBtn">Reset Demo Data</button>
+    </div>
+    <div class="card" style="margin-top:16px;">
+      <h3>About COREX ERP</h3>
+      <p style="color:var(--text-muted);font-size:13px;margin-top:8px;">COREX ERP v1.0 — Enterprise Resource Management System. Built with HTML5, CSS3 and Vanilla JavaScript. Data persists locally via LocalStorage.</p>
+    </div>`;
+  $('#setThemeBtn').addEventListener('click', ()=>{ applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark'); renderSettings(container); });
+  $('#setLangEn').addEventListener('click', ()=>applyLang('en'));
+  $('#setLangAr').addEventListener('click', ()=>applyLang('ar'));
+  $('#resetDataBtn').addEventListener('click', ()=>{
+    confirmModal('Reset all demo data? This cannot be undone.', ()=>{
+      resetDemoData();
+      showToast('success','Demo data has been reset.');
+      location.hash='dashboard'; route();
+    }, 'Reset Demo Data');
+  });
+}
+
+Object.assign(MODULE_RENDERERS, {
+  dashboard: renderDashboard, employees: renderEmployees, attendance: renderAttendance, payroll: renderPayroll,
+  products: renderProducts, warehouses: renderWarehouses, stockMovements: renderStockMovements,
+  purchaseOrders: renderPurchaseOrders, suppliers: renderSuppliers,
+  salesOrders: renderSalesOrders, customers: renderCustomers, invoices: renderInvoices,
+  accounting: renderAccounting, expenses: renderExpenses, reports: renderReports,
+  notifications: renderNotifications, auditLogs: renderAuditLogs, settings: renderSettings,
+});
+
+/* ============================================================
+   BOOT
+============================================================ */
+function showLogin(){
+  $('#loginScreen').style.display='flex';
+  $('#appShell').style.display='none';
+}
+function showApp(){
+  $('#loginScreen').style.display='none';
+  $('#appShell').style.display='flex';
+  $('#userAvatar').textContent = APP.user.name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+  $('#userName').textContent = APP.user.name;
+  $('#userRole').textContent = ROLE_LABELS[APP.user.role];
+  renderSidebar();
+  refreshNotifBadge();
+  if(!location.hash) location.hash='dashboard'; else route();
+}
+$('#loginForm').addEventListener('submit', e=>{
+  e.preventDefault();
+  const email = $('#loginEmail').value.trim(), password = $('#loginPassword').value;
+  if(doLogin(email,password)){
+    $('#loginError').style.display='none';
+    addAuditLog('User logged in','Auth', APP.user.name);
+    showToast('success', `Welcome back, ${APP.user.name}!`);
+    showApp();
+  } else {
+    $('#loginError').textContent = 'Invalid email or password. Please try again.';
+    $('#loginError').style.display='block';
+  }
+});
+$$('.demo-chip').forEach(chip=>chip.addEventListener('click', ()=>{
+  $('#loginEmail').value = chip.dataset.email;
+  $('#loginPassword').value = chip.dataset.pass;
+}));
+
+(function boot(){
+  initData();
+  const settings = getSettings();
+  applyTheme(settings.theme||'light');
+  applyLang(settings.lang||'en');
+  const session = sessionStorage.getItem('corex_session');
+  if(session){ APP.user = JSON.parse(session); showApp(); }
+  else { showLogin(); }
+})();
+</script>
+</body>
+</html>
